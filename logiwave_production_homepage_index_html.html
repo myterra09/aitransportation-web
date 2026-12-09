@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGIWAVE | CONNECTING NETWORKS, MOVING WORLDS</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    // Configure Tailwind theme tokens for LOGIWAVE
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#061529',
+              900: '#0B2545',
+              800: '#133C68',
+              700: '#1D4E89',
+            },
+            teal: {
+              600: '#00809D',
+              500: '#0EA5E9',
+              400: '#38BDF8',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+            display: ['Inter', '"Noto Sans KR"', 'sans-serif'],
+          },
+          boxShadow: {
+            'enterprise': '0 20px 45px -15px rgba(11, 37, 69, 0.10)',
+            'card-hover': '0 25px 50px -12px rgba(0, 128, 157, 0.16)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #FFFFFF;
+      color: #0F172A;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Optimized 2-line Hero Headline Vertical Spacing */
+    .hero-headline-optimized {
+      line-height: 1.32 !important;
+      letter-spacing: -0.025em;
+    }
+    .hero-headline-line2 {
+      display: block;
+      margin-top: 0.35rem;
+    }
+    @media (min-width: 1024px) {
+      .hero-headline-line2 {
+        margin-top: 0.45rem;
+      }
+    }
+
+    /* Smooth Hero Image Pan */
+    @keyframes panZoomSmooth {
+      0% { transform: scale(1.0); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1.0); }
+    }
+    .animate-hero-pan {
+      animation: panZoomSmooth 16s ease-in-out infinite;
+    }
+
+    /* Main Viewport Container */
+    #app-viewport {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #FFFFFF;
+      margin: 0 auto;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0B2545; }
+
+    /* Smooth fade transition for SPA pages */
+    .spa-page {
+      animation: pageFadeIn 0.32s ease-out;
+    }
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-600 selection:text-white">
+
+  <!-- MAIN RESPONSIVE VIEWPORT CONTAINER -->
+  <div id="app-viewport">
+
+    <!-- 1. NAVIGATION HEADER (Clean Top Sticky Header for Production) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <!-- Brand Logo: Blue W-wave double-arrow + orange crescent ribbon symbol paired with LOGIWAVE -->
+        <button onclick="navigateTo('main')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-12 h-11 rounded-xl bg-white border border-slate-200/90 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform p-1 overflow-hidden">
+            <svg class="w-full h-full" viewBox="0 0 124 114" fill="none" aria-label="LOGIWAVE 웨이브 화살표 로고 심볼">
+              <defs>
+                <linearGradient id="lwProdOuterBlue" x1="12" y1="88" x2="76" y2="16" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B3B8C"/>
+                  <stop offset="50%" stop-color="#1565C0"/>
+                  <stop offset="100%" stop-color="#29B6F6"/>
+                </linearGradient>
+                <linearGradient id="lwProdMidArrow" x1="34" y1="82" x2="90" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0D47A1"/>
+                  <stop offset="60%" stop-color="#1E88E5"/>
+                  <stop offset="100%" stop-color="#38BDF8"/>
+                </linearGradient>
+                <linearGradient id="lwProdTallArrow" x1="58" y1="98" x2="116" y2="14" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B3B8C"/>
+                  <stop offset="55%" stop-color="#1976D2"/>
+                  <stop offset="100%" stop-color="#29B6F6"/>
+                </linearGradient>
+                <linearGradient id="lwProdArrowFacet" x1="98" y1="14" x2="118" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1565C0"/>
+                  <stop offset="100%" stop-color="#082F70"/>
+                </linearGradient>
+                <linearGradient id="lwProdOrangeCrescent" x1="28" y1="78" x2="58" y2="24" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E65100"/>
+                  <stop offset="55%" stop-color="#FB8C00"/>
+                  <stop offset="100%" stop-color="#FFB74D"/>
+                </linearGradient>
+                <linearGradient id="lwProdOrangeRibbon" x1="72" y1="88" x2="108" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#EF6C00"/>
+                  <stop offset="55%" stop-color="#FB8C00"/>
+                  <stop offset="100%" stop-color="#FFA726"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Orange crescent ribbon inside left wave curve -->
+              <path d="M33 80C25 63 29 38 54 24C40 36 37 55 42 70L33 80Z" fill="url(#lwProdOrangeCrescent)"/>
+              <!-- Orange accent under inner wave arch -->
+              <path d="M44 66C47 50 53 45 60 51L51 60L44 66Z" fill="#FB8C00"/>
+              <!-- Left sweeping blue W-wave & first diagonal ascending arrow -->
+              <path d="M76 22C47 8 14 23 10 56C6 85 22 104 37 99C46 96 55 85 66 73L78 60L83 66L91 37L62 43L68 49L56 62C46 72 38 82 31 83C21 85 16 70 20 50C25 27 50 17 76 22Z" fill="url(#lwProdOuterBlue)"/>
+              <!-- Center wave crest -->
+              <path d="M35 77C39 60 44 45 53 46C56.5 46.5 58.5 48.5 60 51C55.5 48 51 50 47 64L35 77Z" fill="url(#lwProdMidArrow)"/>
+              <!-- Right orange ribbon curve -->
+              <path d="M73 84C81 88 89 84 96 68C101 56 105 44 109 38L103 35C97 45 92 59 87 70C81 80 76 82 71 80L73 84Z" fill="url(#lwProdOrangeRibbon)"/>
+              <!-- Right W-valley & tall ascending arrow -->
+              <path d="M58 77C64 92 72 101 82 99C92 97 99 83 105 62L110 42L117 46L116 13L90 29L97 33L90 57C85 75 80 84 74 84C70 84 67 77 64 70L58 77Z" fill="url(#lwProdTallArrow)"/>
+              <!-- 3D shaded facet on the tall arrow head -->
+              <path d="M116 13L107 38L117 46L116 13Z" fill="url(#lwProdArrowFacet)"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-black text-2xl tracking-tight text-navy-900">LOGIWAVE</span>
+              <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+            </div>
+            <p class="font-display text-[10px] font-bold tracking-[0.14em] text-slate-500 uppercase">CONNECTING NETWORKS, MOVING WORLDS</p>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <button onclick="navigateTo('main')" data-nav="main" class="nav-link px-4 py-2 rounded-lg text-sm font-bold text-teal-600 bg-sky-50/80 transition">Main</button>
+          <button onclick="navigateTo('transport')" data-nav="transport" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition">운송서비스</button>
+          <button onclick="navigateTo('storage')" data-nav="storage" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition">보관서비스</button>
+          <button onclick="navigateTo('global')" data-nav="global" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition">수출입 물류서비스</button>
+          <button onclick="navigateTo('organization')" data-nav="organization" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition">조직도</button>
+          <button onclick="navigateTo('inquiry')" data-nav="inquiry" class="ml-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-navy-900 hover:bg-teal-600 text-white shadow-sm transition flex items-center gap-1.5">
+            <span>고객 문의</span>
+            <span>→</span>
+          </button>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button onclick="toggleMobileDrawer()" class="md:hidden inline-flex items-center justify-center p-2.5 rounded-xl border border-slate-200 text-navy-900 hover:bg-slate-100" aria-label="메뉴 열기">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div id="mobile-drawer" class="hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1.5 shadow-lg">
+        <button onclick="navigateTo('main'); toggleMobileDrawer(false);" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold text-navy-900 hover:bg-slate-100">Main</button>
+        <button onclick="navigateTo('transport'); toggleMobileDrawer(false);" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">운송서비스</button>
+        <button onclick="navigateTo('storage'); toggleMobileDrawer(false);" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">보관서비스</button>
+        <button onclick="navigateTo('global'); toggleMobileDrawer(false);" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">수출입 물류서비스</button>
+        <button onclick="navigateTo('organization'); toggleMobileDrawer(false);" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">조직도</button>
+        <button onclick="navigateTo('inquiry'); toggleMobileDrawer(false);" class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold bg-navy-900 text-white mt-2">고객 문의 →</button>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: MAIN PAGE                                                     -->
+    <!-- ===================================================================== -->
+    <main id="page-main" class="spa-page">
+
+      <!-- FULL-BLEED ARCHITECTURAL HERO SLIDER -->
+      <section class="relative overflow-hidden bg-navy-950 text-white min-h-[610px] lg:min-h-[670px] flex flex-col justify-between">
+        <!-- Full-bleed Hero Background Image -->
+        <div class="absolute inset-0 z-0">
+          <img
+            id="hero-bg-img"
+            src="10.트럭.png_2.webp"
+            alt="LOGIWAVE 통합 물류 히어로 배경"
+            class="w-full h-full object-cover object-[50%_72%] opacity-75 animate-hero-pan transition-all duration-700"
+          />
+          <div class="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-900/50 to-navy-900/15"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-navy-950/25"></div>
+        </div>
+
+        <!-- Top Certification Pill -->
+        <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-semibold text-sky-100 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+            <span>화물 주선보험 10억 원 가입 인증 · 운송 · 보관 · 수출입 통합 SCM</span>
+          </div>
+        </div>
+
+        <!-- Center Editorial Headline & CTA -->
+        <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 my-auto py-12">
+          <div class="max-w-3xl space-y-6">
+            <p id="hero-kicker" class="font-display text-xs sm:text-sm font-extrabold tracking-[0.22em] text-teal-400 uppercase">
+              01 · TRANSPORT SERVICE
+            </p>
+
+            <h1 id="hero-headline" class="hero-headline-optimized text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-white">
+              <span>물류의 변화(Wave)를 주도하는</span>
+              <span class="hero-headline-line2">통합 물류 파트너, <span class="text-teal-400 underline decoration-teal-500/80 decoration-4 underline-offset-8">LOGIWAVE</span></span>
+            </h1>
+
+            <p id="hero-subcopy" class="text-slate-100 text-sm sm:text-lg leading-relaxed max-w-2xl font-normal">
+              기업물류 전담운송, 현대 엑시언트 11톤 윙바디 간선, 냉장·냉동, KGSP 의약품, 이차전지 무진동 차량까지 10억 원 화물 주선보험 기반의 안전한 운송을 제공합니다.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <button onclick="navigateTo('inquiry')" class="px-7 py-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-teal-600/30 transition flex items-center gap-2">
+                <span>맞춤형 견적 · 물류 컨설팅 신청</span>
+                <span>→</span>
+              </button>
+              <button onclick="document.getElementById('core-areas').scrollIntoView({behavior:'smooth'})" class="px-6 py-4 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-bold text-sm sm:text-base transition">
+                주요 사업영역 소개
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 3-Tab Interactive Hero Switcher -->
+        <div class="relative z-10 border-t border-white/15 bg-navy-950/80 backdrop-blur-md">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-3 divide-x divide-white/15">
+              <button onclick="selectHeroSlide(0)" id="bottom-tab-0" class="py-4 px-3 sm:px-6 text-left border-t-4 border-teal-400 bg-white/10 transition">
+                <div class="font-display text-[11px] font-extrabold text-teal-400 tracking-wider">01 / TRANSPORT</div>
+                <div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">운송서비스</div>
+              </button>
+              <button onclick="selectHeroSlide(1)" id="bottom-tab-1" class="py-4 px-3 sm:px-6 text-left border-t-4 border-transparent hover:bg-white/5 transition">
+                <div class="font-display text-[11px] font-extrabold text-slate-400 tracking-wider">02 / STORAGE</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-200 mt-0.5 truncate">보관서비스</div>
+              </button>
+              <button onclick="selectHeroSlide(2)" id="bottom-tab-2" class="py-4 px-3 sm:px-6 text-left border-t-4 border-transparent hover:bg-white/5 transition">
+                <div class="font-display text-[11px] font-extrabold text-slate-400 tracking-wider">03 / IMPORT &amp; EXPORT</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-200 mt-0.5 truncate">수출입 물류서비스</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3-COLUMN ENTERPRISE KPI & TRUST METRICS BAR -->
+      <section class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+            <div class="pt-4 md:pt-0 md:px-6 first:pl-0">
+              <div class="font-display text-xs font-extrabold text-teal-600 tracking-wider uppercase">CARGO BROKERAGE INSURANCE</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-2">화물 주선보험 10억 원 가입 인증</div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">대형·특수·고가 화물 운송 전 구간에 걸쳐 책임 배상 보증 체계를 갖추어 화주 기업의 리스크를 최소화합니다.</p>
+            </div>
+            <div class="pt-4 md:pt-0 md:px-6">
+              <div class="font-display text-xs font-extrabold text-teal-600 tracking-wider uppercase">INTEGRATED 3 CORE SECTORS</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-2">3대 핵심 사업영역 통합 운영</div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">운송서비스 · 보관서비스 · 수출입 물류서비스를 단일 창구로 연계하여 끊김 없는 End-to-End SCM을 실현합니다.</p>
+            </div>
+            <div class="pt-4 md:pt-0 md:px-6">
+              <div class="font-display text-xs font-extrabold text-teal-600 tracking-wider uppercase">CUSTOM SCM &amp; QUOTATION</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-2">1:1 맞춤 컨설팅 · 물류 최적화 견적</div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">화물 특성과 물동량 데이터를 정밀 분석한 물류 최적화 설계를 바탕으로 가장 경쟁력 있는 견적을 산출합니다.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 CORE BUSINESS AREAS SUMMARY CARDS -->
+      <section id="core-areas" class="bg-slate-50 py-20 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            <div>
+              <span class="font-display text-xs font-extrabold text-teal-600 tracking-[0.22em] uppercase">CORE BUSINESS AREAS</span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-navy-900 tracking-tight mt-2">주요 사업영역</h2>
+            </div>
+            <p class="text-slate-600 text-sm sm:text-base max-w-xl">
+              기업물류 특수운송부터 스마트 물류센터 운영, 글로벌 수출입 복합물류까지 각 분야별 상세 역량을 확인하세요.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Card 01: 운송서비스 -->
+            <div onclick="navigateTo('transport')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-enterprise hover:shadow-card-hover hover:border-teal-600/40 transition-all duration-300 flex flex-col">
+              <div class="relative h-64 overflow-hidden bg-navy-900">
+                <img
+                  id="core-transport-img"
+                  src="10.트럭.jpg"
+                  alt="LOGIWAVE 운송서비스"
+                  class="w-full h-full object-cover object-[50%_74%] group-hover:scale-105 transition-transform duration-700"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent"></div>
+                <div class="absolute top-4 left-4 px-3 py-1 bg-navy-900/90 text-white font-display text-xs font-bold tracking-wider rounded-lg">
+                  01 · TRANSPORT
+                </div>
+                <div class="absolute bottom-4 left-5 text-white">
+                  <h3 class="text-2xl font-extrabold">운송서비스</h3>
+                </div>
+              </div>
+              <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                  <p class="text-slate-600 text-sm leading-relaxed">
+                    기업물류, 냉장·냉동, 식품·의약품, 벌크·유해화학물 특화 운송까지 화물별 맞춤 차량과 관제 시스템을 제공합니다.
+                  </p>
+                  <ul class="space-y-1.5 pt-2 border-t border-slate-100 text-xs font-semibold text-navy-900">
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>기업물류 전문운송 · 전담배차 · 책임보험</li>
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>냉장·냉동 특화 및 투냉탑 · 온도기록 제공</li>
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>KGSP 의약품 · 벌크·유해화학물 · 무진동 특수운송</li>
+                  </ul>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm font-bold text-teal-600 group-hover:translate-x-1 transition-transform">
+                  <span>운송서비스 상세보기</span>
+                  <span>→</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 02: 보관서비스 -->
+            <div onclick="navigateTo('storage')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-enterprise hover:shadow-card-hover hover:border-teal-600/40 transition-all duration-300 flex flex-col">
+              <div class="relative h-64 overflow-hidden bg-navy-900">
+                <img
+                  id="core-storage-img"
+                  src="물류센터1_2.webp"
+                  alt="LOGIWAVE 보관서비스"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent"></div>
+                <div class="absolute top-4 left-4 px-3 py-1 bg-teal-600 text-white font-display text-xs font-bold tracking-wider rounded-lg">
+                  02 · STORAGE
+                </div>
+                <div class="absolute bottom-4 left-5 text-white">
+                  <h3 class="text-2xl font-extrabold">보관서비스</h3>
+                </div>
+              </div>
+              <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                  <p class="text-slate-600 text-sm leading-relaxed">
+                    맞춤형 물류센터, WMS 운영, 현장 센터 운영, 온·오프라인 납품 연계까지 재고 관리와 출고 정밀도를 극대화합니다.
+                  </p>
+                  <ul class="space-y-1.5 pt-2 border-t border-slate-100 text-xs font-semibold text-navy-900">
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>맞춤형 센터 · 크로스도킹 · KGSP 전문센터</li>
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>WMS(주문접수 · WAVE · Picking/Packing · 검수)</li>
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>도급운영 · 유통가공 · 쿠팡·올리브영·B2C 납품</li>
+                  </ul>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm font-bold text-teal-600 group-hover:translate-x-1 transition-transform">
+                  <span>보관서비스 상세보기</span>
+                  <span>→</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 03: 수출입 물류서비스 -->
+            <div onclick="navigateTo('global')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-enterprise hover:shadow-card-hover hover:border-teal-600/40 transition-all duration-300 flex flex-col">
+              <div class="relative h-64 overflow-hidden bg-navy-900">
+                <img
+                  id="core-global-img"
+                  src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
+                  alt="LOGIWAVE 수출입 물류서비스"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent"></div>
+                <div class="absolute top-4 left-4 px-3 py-1 bg-navy-900/90 text-white font-display text-xs font-bold tracking-wider rounded-lg">
+                  03 · IMPORT &amp; EXPORT
+                </div>
+                <div class="absolute bottom-4 left-5 text-white">
+                  <h3 class="text-2xl font-extrabold">수출입 물류서비스</h3>
+                </div>
+              </div>
+              <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                  <p class="text-slate-600 text-sm leading-relaxed">
+                    전문 파트너 네트워크, 컨테이너·ULD 집화, 해상·항공 운송, 조건별 화물인도까지 글로벌 수출입 전 과정을 원스톱 수행합니다.
+                  </p>
+                  <ul class="space-y-1.5 pt-2 border-t border-slate-100 text-xs font-semibold text-navy-900">
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>전문 포워딩 Partner · 선사/항공 부킹 · 적화보험</li>
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>컨테이너 · 오픈탑 · 장척물 · 냉장냉동 ULD 집화</li>
+                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>B/L·온도 추적관리 및 EXW · DDP · 3국간 경유</li>
+                  </ul>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm font-bold text-teal-600 group-hover:translate-x-1 transition-transform">
+                  <span>수출입 물류 상세보기</span>
+                  <span>→</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CORE VALUE PROPOSITIONS -->
+      <section class="bg-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-5 space-y-5">
+              <span class="font-display text-xs font-extrabold text-teal-600 tracking-[0.22em] uppercase">CORE VALUE PROPOSITION</span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-navy-900 leading-tight">
+                맞춤형 물류 컨설팅부터<br />물류 최적화 및 견적 산출까지
+              </h2>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                LOGIWAVE는 화주 기업의 품목·물동량·납품 조건을 정밀하게 진단해 최적의 운영 모델을 제안하고, 이동·대기·보관 동선을 줄여 가장 합리적인 견적비용과 운영 효율을 제공합니다.
+              </p>
+              <div class="p-4 rounded-xl bg-sky-50/70 border-l-4 border-teal-600 text-xs sm:text-sm text-navy-900 font-semibold">
+                ✓ 화물 주선보험 10억 원 가입 정식 허가 기업으로 프로젝트·특수 화물도 안심하고 의뢰하실 수 있습니다.
+              </div>
+              <div class="pt-2">
+                <button onclick="navigateTo('inquiry')" class="px-7 py-3.5 rounded-xl bg-navy-900 hover:bg-teal-600 text-white font-bold text-sm transition-colors shadow-sm">
+                  맞춤형 물류 견적 · 컨설팅 문의하기 →
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-sky-100 text-teal-600 font-display text-xs font-extrabold">
+                  VALUE 01 · CONSULTING
+                </div>
+                <h3 class="text-xl font-extrabold text-navy-900">맞춤형 물류 컨설팅</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                  화주 기업의 품목·물동량·납품 조건을 진단해 최적 운영 모델을 제안합니다. 특수 차량 선정, 인증 창고 매칭, 무역 조건 설계까지 1:1 전담 컨설팅을 지원합니다.
+                </p>
+              </div>
+              <div class="p-8 rounded-2xl bg-navy-900 text-white space-y-4 shadow-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-600 text-white font-display text-xs font-extrabold">
+                  VALUE 02 · OPTIMIZATION &amp; QUOTE
+                </div>
+                <h3 class="text-xl font-extrabold text-white">물류 최적화 및 견적 산출</h3>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                  이동·대기·보관 동선을 줄이고 합리적인 견적비용을 산출합니다. 데이터 기반 노선 최적화와 WMS WAVE 출고 설계로 화주 기업에 실질적인 비용 절감과 효율을 제공합니다.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: TRANSPORT SERVICE (운송서비스 - 01~04)                         -->
+    <!-- ===================================================================== -->
+    <section id="page-transport" class="spa-page hidden bg-slate-50 pb-20">
+      <div class="bg-navy-950 text-white py-16 sm:py-20 relative overflow-hidden">
+        <div class="absolute inset-0 z-0">
+          <img
+            id="transport-banner-img"
+            src="10.트럭.png_2.webp"
+            alt="LOGIWAVE 운송서비스 배너"
+            class="w-full h-full object-cover object-[50%_72%] opacity-75 animate-hero-pan"
+          />
+          <div class="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-900/55 to-navy-900/20"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-navy-950/25"></div>
+        </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold shadow-sm">
+            BUSINESS 01 · 화물 주선보험 10억 원 가입 책임운송
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">운송서비스</h1>
+          <p class="text-slate-100 text-sm sm:text-lg max-w-3xl leading-relaxed">
+            기업물류 전담배차부터 냉장·냉동 특화, KGSP 의약품, 유해화학물·원료 벌크·이차전지 무진동 차량까지 화물별 맞춤 특수 운송 체계를 운영합니다.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-3">
+            <a href="#transport-01" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">01 기업물류 전문운송</a>
+            <a href="#transport-02" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">02 냉장 냉동특화 운송</a>
+            <a href="#transport-03" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">03 식품, 의약품 전문운송</a>
+            <a href="#transport-04" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">04 벌크, 유해화학물 전문운송</a>
+          </div>
+        </div>
+      </div>
+      <div id="transport-cards-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 space-y-12"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: STORAGE SERVICE (보관서비스 - 01~04)                          -->
+    <!-- ===================================================================== -->
+    <section id="page-storage" class="spa-page hidden bg-slate-50 pb-20">
+      <div class="bg-navy-950 text-white py-16 sm:py-20 relative overflow-hidden">
+        <div class="absolute inset-0 z-0">
+          <img
+            id="storage-banner-img"
+            src="물류센터1_2.webp"
+            alt="LOGIWAVE 보관서비스 배너"
+            class="w-full h-full object-cover object-center opacity-75 animate-hero-pan"
+          />
+          <div class="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-900/55 to-navy-900/20"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-navy-950/25"></div>
+        </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold shadow-sm">
+            BUSINESS 02 · 맞춤형 물류센터 · 스마트 WMS · 원스톱 납품
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">보관서비스</h1>
+          <p class="text-slate-100 text-sm sm:text-lg max-w-3xl leading-relaxed">
+            보관규모 맞춤형 센터 및 KGSP 전문센터, 정밀 WMS 창고관리, 전문 인력 센터 운영과 주요 유통채널 및 B2C 납품까지 빈틈없이 연결합니다.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-3">
+            <a href="#warehouse-01" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">01 보관 물류센터</a>
+            <a href="#warehouse-02" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">02 WMS(창고관리시스템)</a>
+            <a href="#warehouse-03" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">03 센터 운영</a>
+            <a href="#warehouse-04" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">04 운송 및 납품</a>
+          </div>
+        </div>
+      </div>
+      <div id="storage-cards-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 space-y-12"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: GLOBAL SERVICE (수출입 물류서비스 - 01~04)                    -->
+    <!-- ===================================================================== -->
+    <section id="page-global" class="spa-page hidden bg-slate-50 pb-20">
+      <div class="bg-navy-950 text-white py-16 sm:py-20 relative overflow-hidden">
+        <div class="absolute inset-0 z-0">
+          <img
+            id="global-banner-img"
+            src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&amp;fit=crop&amp;w=1920&amp;q=85"
+            alt="LOGIWAVE 수출입 물류서비스 배너"
+            class="w-full h-full object-cover object-center opacity-75 animate-hero-pan"
+          />
+          <div class="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-900/55 to-navy-900/20"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-navy-950/25"></div>
+        </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold shadow-sm">
+            BUSINESS 03 · 글로벌 포워딩 · 해상/항공 · EXW/DDP 화물인도
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">수출입 물류서비스</h1>
+          <p class="text-slate-100 text-sm sm:text-lg max-w-3xl leading-relaxed">
+            전문 포워딩 파트너십과 규격·특수 컨테이너 및 항공 ULD 집화, 선사·항공 부킹 및 B/L·온도 추적, EXW·DDP·3국간 경유 화물인도까지 글로벌 SCM을 완성합니다.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-3">
+            <a href="#global-01" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">01 전문 Partner</a>
+            <a href="#global-02" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">02 집화(Trucking)</a>
+            <a href="#global-03" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">03 해상/항공운송</a>
+            <a href="#global-04" class="px-4 py-2 rounded-lg bg-white/15 hover:bg-teal-600 backdrop-blur-md border border-white/20 text-xs font-bold transition">04 화물인도</a>
+          </div>
+        </div>
+      </div>
+      <div id="global-cards-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 space-y-12"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: ORGANIZATION CHART (조직도 - 고객문의 직전 배치)            -->
+    <!-- ===================================================================== -->
+    <section id="page-organization" class="spa-page hidden bg-slate-50 pb-20">
+      <div class="bg-navy-950 text-white py-16 sm:py-20 relative overflow-hidden">
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold shadow-sm">
+            ORGANIZATION CHART · 조직도
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">조직도</h1>
+          <p class="text-slate-100 text-sm sm:text-lg max-w-3xl leading-relaxed">
+            (주)로지웨이브는 대표이사 직속 경영지원팀과 운송·보관·수출입 3개 전담 팀이 유기적으로 협업하여 신속하고 안전한 물류 서비스를 제공합니다.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 space-y-10">
+        <!-- Top Hierarchy Tree -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-enterprise">
+          <div class="flex flex-col items-center text-center">
+            <!-- CEO -->
+            <div class="relative z-10 px-7 py-4 rounded-2xl bg-navy-900 text-white shadow-lg border border-navy-800 w-full max-w-xs">
+              <div class="font-display text-[11px] font-extrabold tracking-widest text-teal-400 uppercase">CHIEF EXECUTIVE OFFICER</div>
+              <div class="text-xl font-extrabold mt-1">대표이사</div>
+              <p class="text-xs text-slate-300 mt-1">안전/보험 책임경영 · 통합 SCM 총괄</p>
+            </div>
+
+            <!-- Continuous Central Trunk & Staff Branch -->
+            <div class="relative w-full max-w-4xl flex flex-col items-center">
+              <div class="hidden sm:block absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[1.5px] bg-slate-300"></div>
+              <div class="sm:hidden w-[1.5px] h-6 bg-slate-300"></div>
+
+              <!-- Staff Branch Row -->
+              <div class="relative z-10 w-full grid grid-cols-1 sm:grid-cols-12 items-center py-4 sm:py-6">
+                <div class="hidden sm:block sm:col-span-6"></div>
+                <div class="sm:col-span-6 flex items-center">
+                  <div class="hidden sm:block w-10 h-[1.5px] bg-slate-300 shrink-0"></div>
+                  <div class="w-full px-5 py-4 rounded-xl bg-sky-50/90 text-navy-900 border border-teal-600/40 shadow-sm text-left">
+                    <div class="text-base font-extrabold">경영지원팀</div>
+                    <p class="text-xs text-slate-600 mt-1">화물 주선보험(10억 원) · 견적/계약 · CS/이메일 회신 · 총무/재무</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:hidden w-[1.5px] h-6 bg-slate-300"></div>
+            </div>
+
+            <!-- Horizontal Distribution Bar & Vertical Drop Connectors to 3 Teams (Desktop, 1.5px) -->
+            <div class="hidden md:block w-full max-w-5xl px-[16.666%]">
+              <div class="h-[1.5px] bg-slate-300 w-full"></div>
+              <div class="flex justify-between">
+                <div class="w-[1.5px] h-7 bg-slate-300"></div>
+                <div class="w-[1.5px] h-7 bg-slate-300"></div>
+                <div class="w-[1.5px] h-7 bg-slate-300"></div>
+              </div>
+            </div>
+
+            <!-- 3 Teams Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl text-left">
+              <!-- Team 01 -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 space-y-3 hover:border-teal-600/50 transition">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-display text-[11px] font-extrabold">TEAM 01</span>
+                </div>
+                <h2 class="text-xl font-extrabold text-navy-900">운송사업팀</h2>
+                <ul class="space-y-1.5 text-xs text-slate-700 font-medium border-t border-slate-200 pt-3">
+                  <li>• 기업물류 전담배차 · 정기/비정기 간선</li>
+                  <li>• 냉장·냉동/투냉탑 특수운송 및 온도관제</li>
+                  <li>• KGSP 의약품·항온항습 및 밸리데이션</li>
+                  <li>• 벌크·유해화학물·이차전지 무진동 운송</li>
+                </ul>
+              </div>
+
+              <!-- Team 02 -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 space-y-3 hover:border-teal-600/50 transition">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-teal-600 text-white font-display text-[11px] font-extrabold">TEAM 02</span>
+                </div>
+                <h2 class="text-xl font-extrabold text-navy-900">보관 센터 운영팀</h2>
+                <ul class="space-y-1.5 text-xs text-slate-700 font-medium border-t border-slate-200 pt-3">
+                  <li>• 맞춤형 보관센터·KGSP·크로스도킹 센터</li>
+                  <li>• WMS 입고/재고 연동 및 출고 WAVE 전략</li>
+                  <li>• 현장 센터 도급운영·주문처리·유통가공</li>
+                  <li>• 거래처 직납·쿠팡/올리브영·B2C 납품연계</li>
+                </ul>
+              </div>
+
+              <!-- Team 03 -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 space-y-3 hover:border-teal-600/50 transition">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-display text-[11px] font-extrabold">TEAM 03</span>
+                </div>
+                <h2 class="text-xl font-extrabold text-navy-900">수출입운송팀</h2>
+                <ul class="space-y-1.5 text-xs text-slate-700 font-medium border-t border-slate-200 pt-3">
+                  <li>• 글로벌 포워딩 파트너 협력 및 적화보험</li>
+                  <li>• 컨테이너·오픈탑·장척물·냉장냉동 ULD 집화</li>
+                  <li>• 해상·항공 부킹, B/L 관리 및 온도추적</li>
+                  <li>• EXW·DDP 조건·복합운송·3국간 경유 인도</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Banner -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+          <div>
+            <span class="font-display text-xs font-extrabold text-teal-600 tracking-wider uppercase">DEDICATED TEAM &amp; CONSULTATION</span>
+            <h3 class="text-xl font-extrabold text-navy-900 mt-1">전담 팀 연결 및 맞춤 견적 신청</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">문의 유형에 맞춰 해당 팀 전담 매니저가 배정되며, 접수된 이메일로 공식 답변을 안내해 드립니다.</p>
+          </div>
+          <button onclick="navigateTo('inquiry')" class="px-6 py-3.5 rounded-xl bg-navy-900 hover:bg-teal-600 text-white font-bold text-sm shrink-0 transition shadow">
+            고객 문의 바로가기 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 6: CUSTOMER INQUIRY & ADMIN BOARD (고객 문의)                      -->
+    <!-- ===================================================================== -->
+    <section id="page-inquiry" class="spa-page hidden bg-slate-50 pb-20">
+      <div class="bg-navy-900 text-white py-14 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span class="font-display text-xs font-extrabold tracking-[0.2em] text-teal-400 uppercase">CUSTOMER INQUIRY &amp; CONSULTING</span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold mt-2">고객 문의</h1>
+            <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
+              운송·보관·수출입 통합 물류 견적 및 1:1 맞춤 컨설팅을 신청해 주시면 전담 매니저가 신속히 답변해 드립니다.
+            </p>
+          </div>
+          <button id="btn-toggle-admin" onclick="toggleAdminMode()" class="px-4 py-2 rounded-xl text-xs font-bold border border-white/20 bg-white/10 hover:bg-white/20 text-white transition">
+            관리자 답변 모드: OFF
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <div id="inquiry-toast" class="hidden mb-6 p-4 rounded-xl bg-teal-600 text-white text-sm font-bold shadow-lg flex items-center justify-between">
+          <span id="inquiry-toast-msg">문의가 정상 접수되었습니다.</span>
+          <button onclick="document.getElementById('inquiry-toast').classList.add('hidden')" class="text-white/80 hover:text-white text-xs">닫기</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+            <h2 class="text-lg font-extrabold text-navy-900 pb-4 border-b border-slate-100">견적 · 컨설팅 신청서 작성</h2>
+            <form onsubmit="submitInquiryForm(event)" class="space-y-4 pt-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">회사명 *</label>
+                  <input id="f-company" type="text" required placeholder="(주)로지웨이브" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">담당자명 *</label>
+                  <input id="f-manager" type="text" required placeholder="홍길동 팀장" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">연락처 *</label>
+                  <input id="f-phone" type="tel" required placeholder="010-1234-5678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">이메일 (E-mail) *</label>
+                  <input id="f-email" type="email" required placeholder="manager@logiwave.co.kr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">서비스 구분 *</label>
+                <select id="f-service" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-600">
+                  <option value="운송서비스">운송서비스</option>
+                  <option value="보관서비스">보관서비스 (WMS/3PL)</option>
+                  <option value="수출입 물류서비스">수출입 물류서비스</option>
+                  <option value="통합 SCM 컨설팅">통합 SCM 컨설팅</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">화물정보 및 문의내용 *</label>
+                <textarea id="f-content" rows="4" required placeholder="품목, 중량/파렛트 물동량, 상·하차지 또는 수출입 국가 등 상세 내용을 기재해 주세요." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600"></textarea>
+              </div>
+
+              <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-100 text-[11px] text-navy-900 font-semibold flex items-center gap-2">
+                <span class="text-teal-600 font-extrabold">✉</span>
+                <span>전담 매니저의 공식 답변 등록 시 입력하신 <strong>이메일 주소로 답변 내용이 자동 발송</strong>됩니다.</span>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                    <input id="f-secret" type="checkbox" checked onchange="toggleSecretPinField()" class="rounded text-teal-600 focus:ring-teal-500" />
+                    <span>비공개(비밀글)로 등록</span>
+                  </label>
+                  <span class="text-[11px] text-slate-400">대표상담: 02-9999-9999</span>
+                </div>
+                <div id="secret-pin-wrapper" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                  <label for="f-password" class="text-xs font-semibold text-slate-600">열람용 비밀번호 (숫자 4자리) *</label>
+                  <input
+                    id="f-password"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="4"
+                    pattern="[0-9]{4}"
+                    required
+                    placeholder="예: 1234"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);"
+                    class="w-32 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-center font-display text-sm font-bold tracking-[0.35em] text-navy-900 focus:outline-none focus:border-teal-600"
+                  />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-teal-600 text-white font-bold text-sm shadow-md transition">
+                맞춤형 견적 · 상담 문의 등록하기 →
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div>
+                <h2 class="text-lg font-extrabold text-navy-900">실시간 견적 · 물류 문의 현황</h2>
+                <p class="text-xs text-slate-500 mt-0.5">비밀글은 등록 시 설정한 <strong>숫자 4자리 비밀번호</strong>로 열람 가능하며, 관리자는 인증(9999) 후 전체 열람 및 답변이 가능합니다.</p>
+              </div>
+              <span id="inquiry-count-badge" class="px-3 py-1 rounded-full bg-sky-50 text-navy-900 font-display text-xs font-extrabold">총 3건</span>
+            </div>
+
+            <div id="inquiry-list-container" class="divide-y divide-slate-100 mt-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN PIN AUTHENTICATION MODAL -->
+      <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-display text-[11px] font-extrabold tracking-wider">ADMIN ACCESS</span>
+            <button type="button" onclick="closeAdminAuthModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold">✕</button>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-navy-900">관리자 답변 모드 인증</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">비공개 문의 전체 열람 및 고객 이메일 답변 발송 권한을 활성화하려면 관리자 인증번호(기본값: <strong class="text-navy-900">9999</strong>)를 입력하세요.</p>
+          </div>
+          <form onsubmit="confirmAdminAuth(event)" class="space-y-3">
+            <input
+              id="admin-pin-input"
+              type="password"
+              inputmode="numeric"
+              maxlength="4"
+              required
+              placeholder="관리자 인증번호 4자리"
+              oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center font-display text-lg font-extrabold tracking-[0.4em] text-navy-900 focus:outline-none focus:border-teal-600"
+            />
+            <p id="admin-auth-error" class="hidden text-xs font-bold text-rose-600">인증번호가 일치하지 않습니다. 다시 확인해 주세요.</p>
+            <div class="flex gap-2 pt-1">
+              <button type="button" onclick="closeAdminAuthModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">취소</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow transition">관리자 모드 켜기</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. FOOTER                                                             -->
+    <!-- ===================================================================== -->
+    <footer class="bg-navy-950 text-slate-300 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
+          <div class="md:col-span-5 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="font-display font-black text-xl tracking-tight text-white">LOGIWAVE</span>
+              <span class="text-xs font-bold text-teal-400">주식회사 로지웨이브</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              화물 주선보험 10억 원 가입 인증 통합 물류 전문기업.<br />
+              기업물류 전담운송, 스마트 WMS 보관, 글로벌 수출입 포워딩까지 최적의 B2B SCM 솔루션을 제공합니다.
+            </p>
+            <div class="text-xs text-slate-400 space-y-1 pt-1">
+              <p>상호: 주식회사 로지웨이브 (LOGIWAVE Co., Ltd.) · 대표이사: 김대표</p>
+              <p>사업자등록번호: 123-86-00000 · 화물자동차운송주선사업 허가업체</p>
+              <p>본사 및 통합관제센터: 서울특별시 금천구 가산디지털로 · 물류허브: 경기 이천/용인/평택</p>
+            </div>
+          </div>
+
+          <div class="md:col-span-4 space-y-2.5">
+            <h4 class="font-display text-xs font-extrabold tracking-wider text-white uppercase">QUICK MENU</h4>
+            <ul class="space-y-2 text-xs font-semibold">
+              <li><button onclick="navigateTo('main')" class="hover:text-teal-400 transition">Main</button></li>
+              <li><button onclick="navigateTo('transport')" class="hover:text-teal-400 transition">운송서비스</button></li>
+              <li><button onclick="navigateTo('storage')" class="hover:text-teal-400 transition">보관서비스</button></li>
+              <li><button onclick="navigateTo('global')" class="hover:text-teal-400 transition">수출입 물류서비스</button></li>
+              <li><button onclick="navigateTo('organization')" class="hover:text-teal-400 transition">조직도</button></li>
+              <li><button onclick="navigateTo('inquiry')" class="hover:text-teal-400 transition">고객 문의</button></li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-3 space-y-2.5">
+            <h4 class="font-display text-xs font-extrabold tracking-wider text-white uppercase">CUSTOMER CENTER</h4>
+            <a href="tel:02-9999-9999" class="block font-display text-2xl font-black text-white hover:text-teal-400 transition">02-9999-9999</a>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              평일 09:00 ~ 18:00 (긴급 배차 24시간 운영)<br />
+              이메일: scm@logiwave.co.kr
+            </p>
+            <button onclick="navigateTo('inquiry')" class="mt-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition">
+              온라인 맞춤 견적 신청
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+          <p>© 2026 LOGIWAVE (주식회사 로지웨이브). All Rights Reserved.</p>
+          <p>CONNECTING NETWORKS, MOVING WORLDS · SMART B2B SCM</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT: PRODUCTION IMAGE MAPPING & INTERACTIVE STATE                -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * Resolves image candidate paths in order:
+     * 1. Same-folder relative local/hosted files (10.트럭.jpg, 10.트럭.png_2.webp, 물류센터1_2.webp, WMS1.jpg, etc.)
+     * 2. High-resolution real logistics photography fallback
+     */
+    function applyImageCandidates(imgEl, candidates, placeholderText) {
+      if (!imgEl) return;
+      if (candidates) {
+        imgEl.dataset.rawCandidates = JSON.stringify(candidates);
+      }
+      if (placeholderText) {
+        imgEl.dataset.placeholderText = placeholderText;
+      }
+
+      const rawList = JSON.parse(imgEl.dataset.rawCandidates || '[]');
+      const expandedList = [];
+
+      rawList.forEach((item) => {
+        if (!item) return;
+        expandedList.push(item);
+        if (!/^https?:\/\//i.test(item) && !/^blob:/i.test(item) && !item.startsWith('./') && !item.startsWith('/')) {
+          expandedList.push('./' + item);
+        }
+      });
+
+      const cleanList = expandedList.length > 0
+        ? expandedList
+        : ['https://placehold.co/1200x700/0B2545/FFFFFF?text=' + encodeURIComponent(imgEl.dataset.placeholderText || 'LOGIWAVE')];
+
+      imgEl.dataset.candidates = JSON.stringify(cleanList);
+      imgEl.dataset.candidateIndex = '0';
+
+      imgEl.onerror = function () {
+        try {
+          const list = JSON.parse(this.dataset.candidates || '[]');
+          const nextIdx = parseInt(this.dataset.candidateIndex || '0', 10) + 1;
+          if (nextIdx < list.length) {
+            this.dataset.candidateIndex = String(nextIdx);
+            this.src = list[nextIdx];
+          } else {
+            this.onerror = null;
+            const label = encodeURIComponent(this.dataset.placeholderText || 'LOGIWAVE');
+            this.src = `https://placehold.co/1200x700/0B2545/FFFFFF?text=${label}`;
+          }
+        } catch (err) {
+          this.onerror = null;
+          this.src = 'https://placehold.co/1200x700/0B2545/FFFFFF?text=LOGIWAVE';
+        }
+      };
+
+      imgEl.src = cleanList[0];
+    }
+
+    // 1. Main Hero & Transport 01 Truck (10.트럭.jpg prioritized for Transport 01 & Main Card 01)
+    const showcaseTruckCandidates = [
+      '10.트럭.png_2.webp',
+      '03. 트럭.webp',
+      '03.트럭.webp',
+      '10.트럭.jpg',
+      '10.트럭.png.webp',
+      '10.트럭.png',
+      'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1600&q=85'
+    ];
+
+    const coreTransportCandidates = [
+      '10.트럭.jpg',
+      '10.트럭.JPG',
+      '10.트럭.png',
+      '10.트럭.webp',
+      '10.트럭.png.webp',
+      '10.트럭.png_2.webp',
+      '03. 트럭.webp',
+      '03.트럭.webp',
+      'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1400&q=85'
+    ];
+
+    // 2. Logistics Center Exterior (물류센터1_2.webp)
+    const storageCenterCandidates = [
+      '물류센터1_2.webp',
+      '물류센터1_2.jpg',
+      '물류센터1_2.png',
+      '물류센터1.webp',
+      '물류센터1.jpg',
+      '물류센터1.png',
+      'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=85'
+    ];
+
+    // 3. Smart WMS Asset (WMS1.jpg / WMS1 (1).webp)
+    const wmsCandidates = [
+      'WMS1.jpg',
+      'WMS1 (1).webp',
+      'WMS1.JPG',
+      'WMS1.png',
+      'WMS1.webp',
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=85'
+    ];
+
+    // 4. Center Operations Interior (센터운영1_2.jpg)
+    const centerOpsCandidates = [
+      '센터운영1_2.jpg',
+      '센터운영1_2.JPG',
+      '센터운영1_2.png',
+      '센터운영1_2.webp',
+      '센터운영1.jpg',
+      '센터운영1.JPG',
+      'https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1100&q=80'
+    ];
+
+    // 5. Delivery & Last-Mile Operations (납품1.jpg / 납품1 (1).webp)
+    const deliveryOpsCandidates = [
+      '납품1.jpg',
+      '납품1 (1).webp',
+      '납품1.JPG',
+      '납품1.png',
+      '납품1.webp',
+      'https://images.unsplash.com/photo-1565891741441-64926e441838?auto=format&fit=crop&w=1100&q=80'
+    ];
+
+    // 6. Import/Export Global Logistics
+    const globalLogisticsCandidates = [
+      'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1920&q=85',
+      'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1400&q=85'
+    ];
+
+    // Main Hero Slides
+    const heroSlides = [
+      {
+        candidates: showcaseTruckCandidates,
+        placeholder: 'LOGIWAVE+TRANSPORT',
+        alt: 'LOGIWAVE 고속도로 주행 트레일러',
+        kicker: '01 · TRANSPORT SERVICE',
+        headlineHtml: '<span>물류의 변화(Wave)를 주도하는</span><span class="hero-headline-line2">통합 물류 파트너, <span class="text-teal-400 underline decoration-teal-500/80 decoration-4 underline-offset-8">LOGIWAVE</span></span>',
+        subcopy: '기업물류 전담운송, 현대 엑시언트 11톤 윙바디 간선, 냉장·냉동, KGSP 의약품, 이차전지 무진동 차량까지 10억 원 화물 주선보험 기반의 안전한 운송을 제공합니다.'
+      },
+      {
+        candidates: wmsCandidates,
+        placeholder: 'LOGIWAVE+WMS+STORAGE',
+        alt: 'LOGIWAVE 스마트 WMS 및 물류센터',
+        kicker: '02 · STORAGE &amp; SMART WMS',
+        headlineHtml: '<span>WMS와 맞춤형 센터로</span><span class="hero-headline-line2">완성하는 <span class="text-teal-400 underline decoration-teal-500/80 decoration-4 underline-offset-8">Smart</span> 보관서비스</span>',
+        subcopy: '보관규모 맞춤형 물류센터, 창고관리전문시스템(WMS) 운영/실시간 입출고 및 재고정보 제공, 전문 인력 운영 및 쿠팡·올리브영·B2C 택배까지 끊김 없는 물류 밸류체인을 구현합니다.'
+      },
+      {
+        candidates: globalLogisticsCandidates,
+        placeholder: 'LOGIWAVE+GLOBAL+SCM',
+        alt: 'LOGIWAVE 수출입 물류 및 글로벌 포워딩',
+        kicker: '03 · SPECIALIZED TRANSPORT &amp; GLOBAL FORWARDING',
+        headlineHtml: '<span>일반화물, 특수 화물 전담운송</span><span class="hero-headline-line2">수출입 물류를 연계한 <span class="text-teal-400 underline decoration-teal-500/80 decoration-4 underline-offset-8">Global</span> 운송</span>',
+        subcopy: '냉장·냉동, KGSP 의약품, 이차전지, 무진동 차량에서부터 컨테이너·항공ULD, EXW·DDP·3국간 경유까지 Global 운송서비스까지 제공하여 드립니다.'
+      }
+    ];
+
+    let heroSlideTimer = null;
+    let currentHeroSlide = 0;
+
+    function startHeroAutoSlide() {
+      if (heroSlideTimer) clearInterval(heroSlideTimer);
+      heroSlideTimer = setInterval(() => {
+        const nextIdx = (currentHeroSlide + 1) % heroSlides.length;
+        selectHeroSlide(nextIdx, true);
+      }, 4500);
+    }
+
+    function selectHeroSlide(index, fromAuto = false) {
+      currentHeroSlide = index;
+      const slide = heroSlides[index];
+      const bgImg = document.getElementById('hero-bg-img');
+      const kickerEl = document.getElementById('hero-kicker');
+      const headlineEl = document.getElementById('hero-headline');
+      const subcopyEl = document.getElementById('hero-subcopy');
+
+      if (bgImg && slide) {
+        bgImg.style.opacity = '0.35';
+        bgImg.alt = slide.alt;
+        bgImg.style.objectPosition = index === 0 ? '50% 72%' : 'center';
+        applyImageCandidates(bgImg, slide.candidates, slide.placeholder);
+        requestAnimationFrame(() => {
+          bgImg.style.opacity = '0.75';
+        });
+      }
+      if (kickerEl && slide) kickerEl.innerHTML = slide.kicker;
+      if (headlineEl && slide) headlineEl.innerHTML = slide.headlineHtml;
+      if (subcopyEl && slide) subcopyEl.textContent = slide.subcopy;
+
+      for (let i = 0; i < 3; i++) {
+        const tab = document.getElementById('bottom-tab-' + i);
+        if (!tab) continue;
+        const topLabel = tab.querySelector('div:first-child');
+        const subLabel = tab.querySelector('div:last-child');
+        if (i === index) {
+          tab.className = 'py-4 px-3 sm:px-6 text-left border-t-4 border-teal-400 bg-white/10 transition';
+          if (topLabel) topLabel.className = 'font-display text-[11px] font-extrabold text-teal-400 tracking-wider';
+          if (subLabel) subLabel.className = 'text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate';
+        } else {
+          tab.className = 'py-4 px-3 sm:px-6 text-left border-t-4 border-transparent hover:bg-white/5 transition';
+          if (topLabel) topLabel.className = 'font-display text-[11px] font-extrabold text-slate-400 tracking-wider';
+          if (subLabel) subLabel.className = 'text-xs sm:text-sm font-bold text-slate-200 mt-0.5 truncate';
+        }
+      }
+
+      if (!fromAuto) {
+        startHeroAutoSlide();
+      }
+    }
+
+    // Transport Service 01~04 Sections
+    const transportSections = [
+      {
+        id: 'transport-01',
+        num: '01',
+        en: 'CORPORATE DEDICATED TRANSPORT',
+        title: '기업물류 전문운송',
+        summary: '현대자동차 엑시언트 11톤 윙바디를 비롯한 기업 화물 및 거점 간 정기·비정기 운송 체계를 구축하고 배차와 물류 흐름을 최적화합니다.',
+        items: ['화주기업의 운송특성 맞춤 컨설팅', '운송 최적화', '책임/전담배차', '화물 주선보험 10억 원 책임보장'],
+        candidates: [
+          '10.트럭.jpg',
+          '10.트럭.JPG',
+          '10.트럭.png',
+          '10.트럭.webp',
+          '10.트럭.png.webp',
+          '10.트럭.png_2.webp',
+          '03. 트럭.webp',
+          '03.트럭.webp',
+          'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1200&q=85'
+        ],
+        placeholder: 'LOGIWAVE+01+CORPORATE'
+      },
+      {
+        id: 'transport-02',
+        num: '02',
+        en: 'COLD CHAIN & REEFERS',
+        title: '냉장 냉동특화 운송',
+        summary: '저온·냉장·냉동 화물의 온도 유지 기준에 맞춰 정밀 배차와 실시간 온도 관리를 제공합니다.',
+        items: ['냉장/냉동차량 배차', '온도관제', '온도기록제공', '투냉탑제공'],
+        candidates: [
+          '냉동1.webp',
+          '냉동1.jpg',
+          '냉동1.JPG',
+          '냉동1.png',
+          'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1100&q=80'
+        ],
+        placeholder: 'LOGIWAVE+02+COLD+CHAIN'
+      },
+      {
+        id: 'transport-03',
+        num: '03',
+        en: 'FOOD, PHARMA & COSMETICS',
+        title: '식품, 의약품 전문운송',
+        summary: '위생·품질 및 온도 기준이 엄격한 식품·의약품·화장품 화물을 기준에 맞춰 안전하게 이송합니다.',
+        items: ['의약품 전담차량 밸리데이션(Validation) 실시', 'KGSP(의약품 유통관리기준) 준수', '항온 항습차량 운영', '온도기록제공'],
+        candidates: [
+          '의약품1.webp',
+          '의약품1.jpg',
+          '의약품1.JPG',
+          '의약품1.png',
+          'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1100&q=80'
+        ],
+        placeholder: 'LOGIWAVE+03+PHARMA+COSMETICS'
+      },
+      {
+        id: 'transport-04',
+        num: '04',
+        en: 'HAZMAT, BULK & CHEMICALS',
+        title: '벌크, 유해화학물 전문운송',
+        summary: '안전 규정과 전문 취급 요건이 필요한 특수·위험 화물을 체계적인 리스크 관리 아래 운송합니다.',
+        items: ['유해화학물 운반업허가 취득', '원료 벌크 운송', '이차전지 소재 장비 운송', '무진동 차량 운송'],
+        candidates: [
+          '우드칩1.JPG',
+          '우드칩1.jpg',
+          '우드칩1.png',
+          '우드칩1.webp',
+          'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=1100&q=80'
+        ],
+        placeholder: 'LOGIWAVE+04+HAZMAT+BULK'
+      }
+    ];
+
+    // Storage Service 01~04 Sections
+    const warehouseSections = [
+      {
+        id: 'warehouse-01',
+        num: '01',
+        en: 'CUSTOMIZED LOGISTICS CENTERS',
+        title: '보관 물류센터',
+        summary: '화물 특성과 물동량에 맞춘 보관 거점과 보관 방식을 제공해 안정적인 재고 기반을 마련합니다.',
+        items: ['보관규모(보관량/Pallet/크기/중량) 맞춤형 센터', '크로스도킹 전문센터', 'Pallet Rack/평치/벌크보관센터', 'KGSP(의약품) 전문센터'],
+        candidates: storageCenterCandidates,
+        placeholder: 'LOGIWAVE+STORAGE+01'
+      },
+      {
+        id: 'warehouse-02',
+        num: '02',
+        en: 'WAREHOUSE MANAGEMENT SYSTEM',
+        title: 'WMS(창고관리시스템)',
+        summary: '입고특성에 맞는 유형별 입고, 실시간 재고정보 제공, 주문정보 연동 및 출고 WAVE 전략, 패킹·검수·배송·납품까지 창고 현장과 연동하여 정확도와 출고 속도를 극대화합니다.',
+        items: ['입고특성에 맞는 유형별 입고', '실시간 재고정보 제공', '주문정보 연동 및 출고 WAVE 전략', '패킹,검수, 배송, 납품'],
+        candidates: wmsCandidates,
+        placeholder: 'LOGIWAVE+WMS+02'
+      },
+      {
+        id: 'warehouse-03',
+        num: '03',
+        en: 'CENTER OPERATIONS & VALUE-ADDED',
+        title: '센터 운영',
+        summary: '표준화된 현장 작업과 전문 인력 운영을 통해 보관 효율과 품질을 안정적으로 유지합니다.',
+        items: ['고객주문 처리', '전문 물류인력 운영', '유통가공', '도급운영'],
+        candidates: centerOpsCandidates,
+        placeholder: 'LOGIWAVE+CENTER+03'
+      },
+      {
+        id: 'warehouse-04',
+        num: '04',
+        en: 'DISTRIBUTION & LAST-MILE DELIVERY',
+        title: '운송 및 납품',
+        summary: '보관 및 출고 작업과 연계된 배차와 납품 체계로 최종 목적지까지 끊김 없이 연결합니다.',
+        items: ['거래처 직납', '지역 및 중앙물류센터 납품', '쿠팡/올리브영 납품', 'B2C 택배'],
+        candidates: deliveryOpsCandidates,
+        placeholder: 'LOGIWAVE+DELIVERY+04'
+      }
+    ];
+
+    // Import/Export Service 01~04 Sections
+    const globalSections = [
+      {
+        id: 'global-01',
+        num: '01',
+        en: 'GLOBAL FORWARDING PARTNERS',
+        title: '전문 Partner',
+        summary: '국내외 포워딩 파트너 및 선사·항공 네트워크를 기반으로 수출입 전 과정의 부킹과 관리를 지원합니다.',
+        items: ['국내 포워딩 전문회사 파트너 보유', '국내 및 Global 선사 및 항공 부킹', '서류 및 화물추적', '적화보험'],
+        candidates: [
+          'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1100&q=80'
+        ],
+        placeholder: 'LOGIWAVE+GLOBAL+01'
+      },
+      {
+        id: 'global-02',
+        num: '02',
+        en: 'INLAND TRUCKING & ULD PICKUP',
+        title: '집화(Trucking)',
+        summary: '수출입 화물 규격과 온도 조건에 맞춘 내륙 집화 및 특수 장비 연계를 제공합니다.',
+        items: ['컨테이너(20ft, 40ft, High cubic)', '오픈탑, 장척물 집화', '항공 ULD', '냉장 냉동 ULD 제공'],
+        candidates: [
+          '집화1.jpg',
+          '집화1.JPG',
+          '집화1.png',
+          '집화1.webp',
+          'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1100&q=80'
+        ],
+        placeholder: 'LOGIWAVE+GLOBAL+02'
+      },
+      {
+        id: 'global-03',
+        num: '03',
+        en: 'OCEAN & AIR FREIGHT',
+        title: '해상/항공운송',
+        summary: '해상 및 항공 화물의 부킹, 서류 관리, 이동 경로 및 온도 이력을 체계적으로 추적·관리합니다.',
+        items: ['선사 부킹', 'B/L관리', '일정 및 화물 추적', '온도추적관리'],
+        candidates: [
+          'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1100&q=80'
+        ],
+        placeholder: 'LOGIWAVE+GLOBAL+03'
+      },
+      {
+        id: 'global-04',
+        num: '04',
+        en: 'INCOTERMS & FINAL DELIVERY',
+        title: '화물인도',
+        summary: '거래 조건과 운송 경로에 맞춰 통관 이후 목적지까지 화물 인도를 책임 있게 마무리합니다.',
+        items: ['EXW(수입지) 조건', 'DDP(수출지) 조건', '복합운송', '3국간 경유'],
+        candidates: [
+          '화물인도1.JPG',
+          '화물인도1.jpg',
+          '화물인도1.png',
+          '화물인도1.webp',
+          'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1100&q=80'
+        ],
+        placeholder: 'LOGIWAVE+GLOBAL+04'
+      }
+    ];
+
+    function renderZigzagSections(containerId, sections) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      container.innerHTML = sections.map((sec, idx) => {
+        const isEven = idx % 2 === 1;
+        const imgId = `${sec.id}-img`;
+
+        return `
+          <article id="${sec.id}" class="scroll-mt-28 rounded-2xl bg-white border border-slate-200 shadow-enterprise overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <div class="lg:col-span-6 relative min-h-[280px] sm:min-h-[360px] bg-navy-900 overflow-hidden ${isEven ? 'lg:order-2' : ''}">
+              <img
+                id="${imgId}"
+                src=""
+                alt="${sec.title}"
+                class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-700"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950/65 via-transparent to-transparent"></div>
+              <div class="absolute top-5 left-5 flex items-center gap-2">
+                <span class="px-3 py-1.5 rounded-lg bg-teal-600 text-white font-display font-extrabold text-sm shadow">
+                  ${sec.num}
+                </span>
+                <span class="px-3 py-1.5 rounded-lg bg-navy-950/80 backdrop-blur-md text-white font-display text-[11px] font-bold tracking-wider">
+                  ${sec.en}
+                </span>
+              </div>
+              <div class="absolute bottom-4 right-5 px-2.5 py-1 rounded bg-white/90 text-navy-900 font-display text-[10px] font-black tracking-wider shadow">
+                LOGIWAVE
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between space-y-6 ${isEven ? 'lg:order-1' : ''}">
+              <div class="space-y-4">
+                <div class="inline-flex items-center gap-2 font-display text-xs font-extrabold text-teal-600 tracking-widest">
+                  <span>STEP ${sec.num}</span>
+                  <span class="w-8 h-[2px] bg-teal-600"></span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">${sec.title}</h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${sec.summary}</p>
+
+                <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${sec.items.map(item => `
+                    <div class="flex items-start gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                      <span class="w-5 h-5 rounded-md bg-teal-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                      <span class="text-xs sm:text-sm font-bold text-navy-900 leading-snug">${item}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-xs text-slate-500 font-medium">화물 주선보험 10억 원 가입 · 전담 SCM 매니저 배정</span>
+                <button onclick="navigateTo('inquiry')" class="text-xs sm:text-sm font-extrabold text-teal-600 hover:text-navy-900 transition flex items-center gap-1">
+                  견적 · 상담 문의하기 <span>→</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      sections.forEach((sec) => {
+        const imgEl = document.getElementById(`${sec.id}-img`);
+        applyImageCandidates(imgEl, sec.candidates, sec.placeholder);
+      });
+    }
+
+    // Mobile Navigation Drawer Toggle
+    function toggleMobileDrawer(forceState) {
+      const drawer = document.getElementById('mobile-drawer');
+      if (typeof forceState === 'boolean') {
+        drawer.classList.toggle('hidden', !forceState);
+      } else {
+        drawer.classList.toggle('hidden');
+      }
+    }
+
+    // SPA Page Navigation
+    function navigateTo(pageKey) {
+      const pages = ['main', 'transport', 'storage', 'global', 'organization', 'inquiry'];
+      pages.forEach((key) => {
+        const el = document.getElementById('page-' + key);
+        if (el) {
+          if (key === pageKey) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-link').forEach((link) => {
+        const target = link.getAttribute('data-nav');
+        if (target === pageKey) {
+          link.className = 'nav-link px-4 py-2 rounded-lg text-sm font-bold text-teal-600 bg-sky-50/80 transition';
+        } else {
+          link.className = 'nav-link px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Customer Inquiry Board State & Admin Mode
+    const ADMIN_MASTER_PIN = '9999';
+
+    let isAdminMode = false;
+    const unlockedInquiryIds = new Set();
+    const inquiryRecords = [
+      {
+        id: 103,
+        company: '(주)한빛바이오',
+        manager: '박지훈 과장',
+        email: 'jh.park@hanbitbio.co.kr',
+        service: '운송서비스',
+        content: '오송~수도권 병원 KGSP 냉장 의약품 주 3회 정기 배차 및 온도기록지 연동 견적 문의드립니다.',
+        secret: true,
+        password: '1234',
+        date: '2026-12-01',
+        reply: '안녕하세요, LOGIWAVE 의약품 물류전담팀입니다. 2~8도 정온 차량 정기배차 단가표를 메일로 발송드렸습니다.',
+        emailSent: true,
+        emailSentAt: '2026-12-01 14:20'
+      },
+      {
+        id: 102,
+        company: '그린코스메틱코리아',
+        manager: '이수진 대리',
+        email: 'sj.lee@greencos.co.kr',
+        service: '보관서비스',
+        content: '350파렛트 규모 상온 보관 및 WMS 실시간 재고 연동, 올리브영/쿠팡 납품 대행 상담 요청합니다.',
+        secret: false,
+        password: '',
+        date: '2026-11-30',
+        reply: '담당 물류컨설턴트가 배정되었습니다. 유선(02-9999-9999)으로 맞춤형 보관·출고 설계안을 안내해 드리겠습니다.',
+        emailSent: true,
+        emailSentAt: '2026-11-30 16:45'
+      },
+      {
+        id: 101,
+        company: '대한정밀소재',
+        manager: '최민석 부장',
+        email: 'ms.choi@daehanmat.co.kr',
+        service: '수출입 물류서비스',
+        content: '이차전지 설비 무진동 내륙운송 및 부산항 40FT 오픈탑 컨테이너 수출 DDP 조건 견적 요청드립니다.',
+        secret: true,
+        password: '7777',
+        date: '2026-11-29',
+        reply: '',
+        emailSent: false,
+        emailSentAt: ''
+      }
+    ];
+
+    function maskEmailAddress(email) {
+      if (!email || !email.includes('@')) return '***@***.***';
+      const [local, domain] = email.split('@');
+      const maskedLocal = local.length <= 2 ? local[0] + '*' : local.slice(0, 2) + '***';
+      return `${maskedLocal}@${domain}`;
+    }
+
+    function showInquiryToast(message) {
+      const toast = document.getElementById('inquiry-toast');
+      const toastMsg = document.getElementById('inquiry-toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+    }
+
+    function toggleAdminMode() {
+      const btn = document.getElementById('btn-toggle-admin');
+      if (isAdminMode) {
+        isAdminMode = false;
+        btn.textContent = '관리자 답변 모드: OFF';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold border border-white/20 bg-white/10 hover:bg-white/20 text-white transition';
+        renderInquiryBoard();
+        showInquiryToast('관리자 답변 모드가 종료되었습니다.');
+      } else {
+        const modal = document.getElementById('admin-auth-modal');
+        const input = document.getElementById('admin-pin-input');
+        const err = document.getElementById('admin-auth-error');
+        if (err) err.classList.add('hidden');
+        if (input) input.value = '';
+        if (modal) modal.classList.remove('hidden');
+        setTimeout(() => { if (input) input.focus(); }, 50);
+      }
+    }
+
+    function closeAdminAuthModal() {
+      const modal = document.getElementById('admin-auth-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function confirmAdminAuth(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-pin-input');
+      const err = document.getElementById('admin-auth-error');
+      const btn = document.getElementById('btn-toggle-admin');
+      if (!input) return;
+
+      if (input.value.trim() === ADMIN_MASTER_PIN) {
+        isAdminMode = true;
+        closeAdminAuthModal();
+        if (btn) {
+          btn.textContent = '관리자 답변 모드: ON';
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold border border-teal-400 bg-teal-600 text-white shadow transition';
+        }
+        renderInquiryBoard();
+        showInquiryToast('관리자 인증이 완료되어 모든 비공개 글 열람 및 답변 권한이 활성화되었습니다.');
+      } else {
+        if (err) err.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function toggleSecretPinField() {
+      const secretCheckbox = document.getElementById('f-secret');
+      const pinWrapper = document.getElementById('secret-pin-wrapper');
+      const pinInput = document.getElementById('f-password');
+      if (!secretCheckbox || !pinWrapper || !pinInput) return;
+
+      if (secretCheckbox.checked) {
+        pinWrapper.classList.remove('hidden');
+        pinInput.required = true;
+      } else {
+        pinWrapper.classList.add('hidden');
+        pinInput.required = false;
+        pinInput.value = '';
+      }
+    }
+
+    function unlockInquiry(id) {
+      const input = document.getElementById('unlock-pin-' + id);
+      const item = inquiryRecords.find(r => r.id === id);
+      if (!input || !item) return;
+
+      const entered = input.value.trim();
+      if (!/^\d{4}$/.test(entered)) {
+        showInquiryToast('비공개 글 열람 비밀번호 숫자 4자리를 정확히 입력해 주세요.');
+        input.focus();
+        return;
+      }
+
+      if (entered === item.password) {
+        unlockedInquiryIds.add(id);
+        renderInquiryBoard();
+        showInquiryToast(`[${item.company}] 비공개 문의 내용이 잠금 해제되었습니다.`);
+      } else {
+        input.value = '';
+        input.focus();
+        showInquiryToast('비밀번호가 일치하지 않습니다. 등록 시 설정한 숫자 4자리를 확인해 주세요.');
+      }
+    }
+
+    function submitInquiryForm(e) {
+      e.preventDefault();
+      const company = document.getElementById('f-company').value.trim();
+      const manager = document.getElementById('f-manager').value.trim();
+      const email = document.getElementById('f-email').value.trim();
+      const service = document.getElementById('f-service').value;
+      const content = document.getElementById('f-content').value.trim();
+      const secret = document.getElementById('f-secret').checked;
+      const password = secret ? document.getElementById('f-password').value.trim() : '';
+
+      if (secret && !/^\d{4}$/.test(password)) {
+        showInquiryToast('비공개 글 등록 시 열람용 비밀번호 숫자 4자리를 입력해 주세요.');
+        document.getElementById('f-password').focus();
+        return;
+      }
+
+      const nextId = inquiryRecords.length > 0 ? Math.max(...inquiryRecords.map(r => r.id)) + 1 : 101;
+      const today = new Date().toISOString().slice(0, 10);
+
+      inquiryRecords.unshift({
+        id: nextId,
+        company,
+        manager,
+        email,
+        service,
+        content,
+        secret,
+        password,
+        date: today,
+        reply: '',
+        emailSent: false,
+        emailSentAt: ''
+      });
+
+      if (secret) {
+        unlockedInquiryIds.add(nextId);
+      }
+
+      e.target.reset();
+      document.getElementById('f-secret').checked = true;
+      toggleSecretPinField();
+      renderInquiryBoard();
+
+      const secretNote = secret ? ' (설정한 4자리 비밀번호로 언제든 열람 가능)' : '';
+      showInquiryToast(`[${company}] ${service} 문의가 접수되었습니다${secretNote}. 답변 등록 시 ${email} 주소로 발송됩니다.`);
+    }
+
+    function saveAdminReply(id) {
+      const input = document.getElementById('reply-input-' + id);
+      if (!input) return;
+      const replyText = input.value.trim();
+      const item = inquiryRecords.find(r => r.id === id);
+      if (!item) return;
+
+      if (!replyText) {
+        item.reply = '';
+        item.emailSent = false;
+        item.emailSentAt = '';
+        renderInquiryBoard();
+        showInquiryToast('답변 내용이 비워져 저장되었습니다.');
+        return;
+      }
+
+      const now = new Date();
+      const timestamp = `${now.toISOString().slice(0, 10)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      item.reply = replyText;
+      item.emailSent = true;
+      item.emailSentAt = timestamp;
+      renderInquiryBoard();
+
+      showInquiryToast(`[LOGIWAVE] 답변이 저장되었으며 수신자(${item.email}) 이메일 발송이 완료 처리되었습니다.`);
+    }
+
+    function renderInquiryBoard() {
+      const container = document.getElementById('inquiry-list-container');
+      const countBadge = document.getElementById('inquiry-count-badge');
+      if (!container) return;
+
+      countBadge.textContent = `총 ${inquiryRecords.length}건`;
+
+      container.innerHTML = inquiryRecords.map((item) => {
+        const maskedCompany = item.company.length > 2 ? item.company.slice(0, 2) + '***' : item.company + '*';
+        const isUnlockedByAuthor = unlockedInquiryIds.has(item.id);
+        const showContent = !item.secret || isAdminMode || isUnlockedByAuthor;
+        const hasReply = Boolean(item.reply);
+        const displayEmail = showContent ? item.email : maskEmailAddress(item.email);
+        const currentReplyDraft = item.reply || '';
+
+        return `
+          <div class="py-5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-navy-900 text-[11px] font-extrabold">${item.service}</span>
+                ${item.secret ? `<span class="px-2 py-0.5 rounded ${showContent ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-600'} text-[11px] font-bold">${showContent ? '🔓 잠금해제됨' : '🔒 비밀글'}</span>` : ''}
+                <span class="text-xs font-bold text-slate-700">${showContent ? `${item.company} (${item.manager})` : maskedCompany}</span>
+                <span class="font-display text-[11px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/80">${displayEmail}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${item.emailSent ? `<span class="px-2 py-0.5 rounded-full bg-sky-50 text-navy-800 border border-sky-200 text-[10px] font-extrabold" title="${item.emailSentAt || ''}">✉ 이메일 발송완료</span>` : ''}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${hasReply ? 'bg-teal-50 text-teal-600' : 'bg-amber-50 text-amber-700'}">
+                  ${hasReply ? '답변완료' : '접수대기'}
+                </span>
+                <span class="font-display text-xs text-slate-400">${item.date}</span>
+              </div>
+            </div>
+
+            ${showContent ? `
+              <p class="text-sm text-slate-700 leading-relaxed">${item.content}</p>
+            ` : `
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <span class="text-xs text-slate-500 font-medium">🔒 작성자 본인(숫자 4자리 비밀번호) 및 관리자만 열람할 수 있는 비공개 문의입니다.</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input
+                    id="unlock-pin-${item.id}"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="4"
+                    placeholder="4자리"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); unlockInquiry(${item.id});}"
+                    class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-center font-display text-xs font-bold tracking-[0.25em] text-navy-900 focus:outline-none focus:border-teal-600"
+                  />
+                  <button type="button" onclick="unlockInquiry(${item.id})" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-teal-600 text-white text-xs font-bold transition">
+                    확인
+                  </button>
+                </div>
+              </div>
+            `}
+
+            ${hasReply && showContent ? `
+              <div class="p-3.5 rounded-xl bg-slate-50 border-l-4 border-teal-600 text-xs text-slate-700 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-navy-900">LOGIWAVE 전담팀 답변</span>
+                  ${item.emailSent ? `<span class="text-[11px] text-teal-600 font-semibold">수신: ${displayEmail} ${item.emailSentAt ? `(${item.emailSentAt})` : ''}</span>` : ''}
+                </div>
+                <p class="leading-relaxed">${item.reply}</p>
+              </div>
+            ` : ''}
+
+            ${isAdminMode ? `
+              <div class="pt-2 space-y-2">
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="reply-input-${item.id}" type="text" value="${currentReplyDraft.replace(/"/g, '&quot;')}" placeholder="관리자 공식 답변 입력 (저장 시 고객 이메일로 발송)..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-teal-600" />
+                  <button onclick="saveAdminReply(${item.id})" class="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shrink-0 shadow-sm transition">
+                    답변 저장 및 이메일 발송
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <span>수신 이메일: <strong class="text-navy-900">${item.email}</strong> ${item.secret && item.password ? `· 고객 설정 비밀번호: <strong class="text-teal-600 font-display">${item.password}</strong>` : ''}</span>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initialize All Sections, Board, Static Images & Hero Carousel
+    document.addEventListener('DOMContentLoaded', () => {
+      applyImageCandidates(document.getElementById('core-transport-img'), coreTransportCandidates, 'LOGIWAVE+TRANSPORT');
+      applyImageCandidates(document.getElementById('core-storage-img'), storageCenterCandidates, 'LOGIWAVE+STORAGE');
+      applyImageCandidates(document.getElementById('core-global-img'), globalLogisticsCandidates, 'LOGIWAVE+GLOBAL');
+      applyImageCandidates(document.getElementById('transport-banner-img'), coreTransportCandidates, 'LOGIWAVE+TRANSPORT');
+      applyImageCandidates(document.getElementById('storage-banner-img'), storageCenterCandidates, 'LOGIWAVE+STORAGE');
+      applyImageCandidates(document.getElementById('global-banner-img'), globalLogisticsCandidates, 'LOGIWAVE+GLOBAL');
+
+      renderZigzagSections('transport-cards-container', transportSections);
+      renderZigzagSections('storage-cards-container', warehouseSections);
+      renderZigzagSections('global-cards-container', globalSections);
+      renderInquiryBoard();
+      selectHeroSlide(0, true);
+      startHeroAutoSlide();
+    });
+  </script>
+</body>
+</html>
