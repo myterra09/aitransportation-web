@@ -77,35 +77,13 @@
       animation: panZoomSmooth 16s ease-in-out infinite;
     }
 
-    /* Main Viewport Container (PC / Mobile Preview Switcher) */
+    /* Main Production Viewport Container */
     #app-viewport {
       width: 100%;
       min-height: 100vh;
       background-color: #FFFFFF;
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
       margin: 0 auto;
     }
-    #app-viewport.mobile-mode {
-      max-width: 410px;
-      min-height: 844px;
-      margin-top: 1.25rem;
-      margin-bottom: 2.5rem;
-      border-radius: 2.25rem;
-      box-shadow: 0 25px 60px -15px rgba(11, 37, 69, 0.32), 0 0 0 10px #0B2545;
-      overflow-x: hidden;
-    }
-
-    /* Force mobile layout inside mobile preview container */
-    #app-viewport.mobile-mode header { top: 44px !important; }
-    #app-viewport.mobile-mode .desktop-nav { display: none !important; }
-    #app-viewport.mobile-mode .mobile-menu-trigger { display: inline-flex !important; }
-    #app-viewport.mobile-mode .hero-title-size { font-size: 1.7rem !important; }
-    #app-viewport.mobile-mode .hero-headline-line2 { margin-top: 0.35rem !important; }
-    #app-viewport.mobile-mode .force-mobile-stack { grid-template-columns: 1fr !important; }
-    #app-viewport.mobile-mode .force-mobile-order { order: 0 !important; }
-    #app-viewport.mobile-mode .footer-grid { grid-template-columns: 1fr !important; }
-    #app-viewport.mobile-mode .inquiry-grid { grid-template-columns: 1fr !important; }
-    #app-viewport.mobile-mode .org-divisions-grid { grid-template-columns: 1fr !important; }
 
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -123,33 +101,13 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-teal-600 selection:text-white bg-slate-100">
-
-  <!-- PREVIEW VIEWPORT SWITCHER BAR (PC / MOBILE) -->
-  <div class="sticky top-0 z-50 bg-navy-950 text-white border-b border-white/10 px-4 py-2 shadow-md">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-display font-bold tracking-wider bg-teal-600 text-white">LOGIWAVE</span>
-        <span class="text-xs text-slate-300 hidden sm:inline">PC / 모바일 화면 미리보기 전환</span>
-      </div>
-      <div class="flex items-center gap-1.5 bg-navy-900 p-1 rounded-xl border border-white/10">
-        <button id="btn-pc-view" onclick="setViewport('pc')" class="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-white text-navy-900 shadow-sm transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          PC 화면
-        </button>
-        <button id="btn-mobile-view" onclick="setViewport('mobile')" class="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
-          모바일 화면
-        </button>
-      </div>
-    </div>
-  </div>
+<body class="antialiased selection:bg-teal-600 selection:text-white bg-white">
 
   <!-- MAIN RESPONSIVE VIEWPORT CONTAINER -->
   <div id="app-viewport">
 
     <!-- 1. NAVIGATION HEADER (Clean Top Sticky Header for Production) -->
-    <header class="sticky top-[44px] z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         <!-- Brand Logo: Blue W-wave double-arrow + orange crescent ribbon symbol paired with LOGIWAVE -->
         <button onclick="navigateTo('main')" class="flex items-center gap-3 text-left group focus:outline-none">
@@ -1527,24 +1485,6 @@
         const imgEl = document.getElementById(`${sec.id}-img`);
         applyImageCandidates(imgEl, sec.candidates, sec.placeholder);
       });
-    }
-
-    // Viewport Switcher (PC vs Mobile Preview)
-    function setViewport(mode) {
-      const container = document.getElementById('app-viewport');
-      const btnPc = document.getElementById('btn-pc-view');
-      const btnMobile = document.getElementById('btn-mobile-view');
-      if (!container || !btnPc || !btnMobile) return;
-
-      if (mode === 'mobile') {
-        container.classList.add('mobile-mode');
-        btnMobile.className = 'flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-white text-navy-900 shadow-sm transition';
-        btnPc.className = 'flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
-      } else {
-        container.classList.remove('mobile-mode');
-        btnPc.className = 'flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-white text-navy-900 shadow-sm transition';
-        btnMobile.className = 'flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
-      }
     }
 
     // Mobile Navigation Drawer Toggle
