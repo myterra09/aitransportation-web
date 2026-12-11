@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="app-version" content="2026.12-prod-final" />
   <title>LOGIWAVE | CONNECTING NETWORKS, MOVING WORLDS</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -77,7 +78,7 @@
       animation: panZoomSmooth 16s ease-in-out infinite;
     }
 
-    /* Main Viewport Container */
+    /* Main Production Viewport Container */
     #app-viewport {
       width: 100%;
       min-height: 100vh;
@@ -101,7 +102,7 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-teal-600 selection:text-white">
+<body class="antialiased selection:bg-teal-600 selection:text-white bg-white">
 
   <!-- MAIN RESPONSIVE VIEWPORT CONTAINER -->
   <div id="app-viewport">
@@ -171,7 +172,7 @@
         </button>
 
         <!-- Desktop Navigation -->
-        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+        <nav class="desktop-nav hidden md:flex items-center gap-1 lg:gap-2">
           <button onclick="navigateTo('main')" data-nav="main" class="nav-link px-4 py-2 rounded-lg text-sm font-bold text-teal-600 bg-sky-50/80 transition">Main</button>
           <button onclick="navigateTo('transport')" data-nav="transport" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition">운송서비스</button>
           <button onclick="navigateTo('storage')" data-nav="storage" class="nav-link px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition">보관서비스</button>
@@ -184,7 +185,7 @@
         </nav>
 
         <!-- Mobile Menu Toggle -->
-        <button onclick="toggleMobileDrawer()" class="md:hidden inline-flex items-center justify-center p-2.5 rounded-xl border border-slate-200 text-navy-900 hover:bg-slate-100" aria-label="메뉴 열기">
+        <button onclick="toggleMobileDrawer()" class="mobile-menu-trigger md:hidden inline-flex items-center justify-center p-2.5 rounded-xl border border-slate-200 text-navy-900 hover:bg-slate-100" aria-label="메뉴 열기">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
@@ -234,7 +235,7 @@
               01 · TRANSPORT SERVICE
             </p>
 
-            <h1 id="hero-headline" class="hero-headline-optimized text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-white">
+            <h1 id="hero-headline" class="hero-title-size hero-headline-optimized text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-white">
               <span>물류의 변화(Wave)를 주도하는</span>
               <span class="hero-headline-line2">통합 물류 파트너, <span class="text-teal-400 underline decoration-teal-500/80 decoration-4 underline-offset-8">LOGIWAVE</span></span>
             </h1>
@@ -279,7 +280,7 @@
       <!-- 3-COLUMN ENTERPRISE KPI & TRUST METRICS BAR -->
       <section class="bg-white border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+          <div class="force-mobile-stack grid grid-cols-1 md:grid-cols-3 gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-200">
             <div class="pt-4 md:pt-0 md:px-6 first:pl-0">
               <div class="font-display text-xs font-extrabold text-teal-600 tracking-wider uppercase">DEDICATED SAFETY SYSTEM</div>
               <div class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-2">전담 책임배차 및 안전 운송 체계</div>
@@ -312,9 +313,9 @@
             </p>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="force-mobile-stack grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Card 01: 운송서비스 -->
-            <div onclick="navigateTo('transport')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-enterprise hover:shadow-card-hover hover:border-teal-600/40 transition-all duration-300 flex flex-col">
+            <div onclick="navigateTo('transport')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-enterprise hover:shadow-card-hover hover:border-teal-600/50 active:scale-[0.99] transition-all duration-300 flex flex-col">
               <div class="relative h-64 overflow-hidden bg-navy-900">
                 <img
                   id="core-transport-img"
@@ -322,9 +323,13 @@
                   alt="LOGIWAVE 운송서비스"
                   class="w-full h-full object-cover object-[50%_74%] group-hover:scale-105 transition-transform duration-700"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent"></div>
                 <div class="absolute top-4 left-4 px-3 py-1 bg-navy-900/90 text-white font-display text-xs font-bold tracking-wider rounded-lg">
                   01 · TRANSPORT
+                </div>
+                <div class="absolute top-4 right-4 px-2.5 py-1 bg-white/95 text-navy-900 text-[11px] font-extrabold rounded-lg shadow-sm flex items-center gap-1">
+                  <span>상세 안내</span>
+                  <span class="text-teal-600">↗</span>
                 </div>
                 <div class="absolute bottom-4 left-5 text-white">
                   <h3 class="text-2xl font-extrabold">운송서비스</h3>
@@ -341,15 +346,17 @@
                     <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>KGSP 의약품 · 벌크·유해화학물 · 무진동 특수운송</li>
                   </ul>
                 </div>
-                <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm font-bold text-teal-600 group-hover:translate-x-1 transition-transform">
-                  <span>운송서비스 상세보기</span>
-                  <span>→</span>
+                <div class="pt-3 border-t border-slate-100">
+                  <div class="w-full py-3.5 px-5 rounded-xl bg-navy-900 group-hover:bg-teal-600 text-white text-sm font-extrabold flex items-center justify-between shadow-sm transition-colors">
+                    <span>운송서비스 상세페이지 보기</span>
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/15 text-xs font-black group-hover:translate-x-1 transition-transform">→</span>
+                  </div>
                 </div>
               </div>
             </div>
 
             <!-- Card 02: 보관서비스 -->
-            <div onclick="navigateTo('storage')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-enterprise hover:shadow-card-hover hover:border-teal-600/40 transition-all duration-300 flex flex-col">
+            <div onclick="navigateTo('storage')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-enterprise hover:shadow-card-hover hover:border-teal-600/50 active:scale-[0.99] transition-all duration-300 flex flex-col">
               <div class="relative h-64 overflow-hidden bg-navy-900">
                 <img
                   id="core-storage-img"
@@ -357,9 +364,13 @@
                   alt="LOGIWAVE 보관서비스"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent"></div>
                 <div class="absolute top-4 left-4 px-3 py-1 bg-teal-600 text-white font-display text-xs font-bold tracking-wider rounded-lg">
                   02 · STORAGE
+                </div>
+                <div class="absolute top-4 right-4 px-2.5 py-1 bg-white/95 text-navy-900 text-[11px] font-extrabold rounded-lg shadow-sm flex items-center gap-1">
+                  <span>상세 안내</span>
+                  <span class="text-teal-600">↗</span>
                 </div>
                 <div class="absolute bottom-4 left-5 text-white">
                   <h3 class="text-2xl font-extrabold">보관서비스</h3>
@@ -376,15 +387,17 @@
                     <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>도급운영 · 유통가공 · 쿠팡·올리브영·B2C 납품</li>
                   </ul>
                 </div>
-                <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm font-bold text-teal-600 group-hover:translate-x-1 transition-transform">
-                  <span>보관서비스 상세보기</span>
-                  <span>→</span>
+                <div class="pt-3 border-t border-slate-100">
+                  <div class="w-full py-3.5 px-5 rounded-xl bg-teal-600 group-hover:bg-navy-900 text-white text-sm font-extrabold flex items-center justify-between shadow-sm transition-colors">
+                    <span>보관서비스 상세페이지 보기</span>
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/15 text-xs font-black group-hover:translate-x-1 transition-transform">→</span>
+                  </div>
                 </div>
               </div>
             </div>
 
             <!-- Card 03: 수출입 물류서비스 -->
-            <div onclick="navigateTo('global')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-enterprise hover:shadow-card-hover hover:border-teal-600/40 transition-all duration-300 flex flex-col">
+            <div onclick="navigateTo('global')" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-enterprise hover:shadow-card-hover hover:border-teal-600/50 active:scale-[0.99] transition-all duration-300 flex flex-col">
               <div class="relative h-64 overflow-hidden bg-navy-900">
                 <img
                   id="core-global-img"
@@ -392,9 +405,13 @@
                   alt="LOGIWAVE 수출입 물류서비스"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent"></div>
                 <div class="absolute top-4 left-4 px-3 py-1 bg-navy-900/90 text-white font-display text-xs font-bold tracking-wider rounded-lg">
                   03 · IMPORT &amp; EXPORT
+                </div>
+                <div class="absolute top-4 right-4 px-2.5 py-1 bg-white/95 text-navy-900 text-[11px] font-extrabold rounded-lg shadow-sm flex items-center gap-1">
+                  <span>상세 안내</span>
+                  <span class="text-teal-600">↗</span>
                 </div>
                 <div class="absolute bottom-4 left-5 text-white">
                   <h3 class="text-2xl font-extrabold">수출입 물류서비스</h3>
@@ -411,9 +428,11 @@
                     <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>B/L·온도 추적관리 및 EXW · DDP · 3국간 경유</li>
                   </ul>
                 </div>
-                <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-sm font-bold text-teal-600 group-hover:translate-x-1 transition-transform">
-                  <span>수출입 물류 상세보기</span>
-                  <span>→</span>
+                <div class="pt-3 border-t border-slate-100">
+                  <div class="w-full py-3.5 px-5 rounded-xl bg-navy-900 group-hover:bg-teal-600 text-white text-sm font-extrabold flex items-center justify-between shadow-sm transition-colors">
+                    <span>수출입 물류 상세페이지 보기</span>
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/15 text-xs font-black group-hover:translate-x-1 transition-transform">→</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -424,7 +443,7 @@
       <!-- CORE VALUE PROPOSITIONS -->
       <section class="bg-white py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="force-mobile-stack grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div class="lg:col-span-5 space-y-5">
               <span class="font-display text-xs font-extrabold text-teal-600 tracking-[0.22em] uppercase">CORE VALUE PROPOSITION</span>
               <h2 class="text-2xl sm:text-4xl font-extrabold text-navy-900 leading-tight">
@@ -443,7 +462,7 @@
               </div>
             </div>
 
-            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="lg:col-span-7 force-mobile-stack grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-sky-100 text-teal-600 font-display text-xs font-extrabold">
                   VALUE 01 · CONSULTING
@@ -628,7 +647,7 @@
             </div>
 
             <!-- 3 Teams Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl text-left">
+            <div class="org-divisions-grid grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl text-left">
               <!-- Team 01 -->
               <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 space-y-3 hover:border-teal-600/50 transition">
                 <div class="flex items-center justify-between">
@@ -792,7 +811,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="inquiry-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
             <h2 class="text-lg font-extrabold text-navy-900 pb-4 border-b border-slate-100">견적 · 컨설팅 신청서 작성</h2>
             <form onsubmit="submitInquiryForm(event)" class="space-y-4 pt-5">
@@ -966,7 +985,7 @@
     <!-- ===================================================================== -->
     <footer class="bg-navy-950 text-slate-300 border-t border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
+        <div class="footer-grid grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
           <div class="md:col-span-5 space-y-3">
             <div class="flex items-center gap-2.5">
               <span class="font-display font-black text-xl tracking-tight text-white">LOGIWAVE</span>
@@ -1411,8 +1430,8 @@
         const imgId = `${sec.id}-img`;
 
         return `
-          <article id="${sec.id}" class="scroll-mt-28 rounded-2xl bg-white border border-slate-200 shadow-enterprise overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            <div class="lg:col-span-6 relative min-h-[280px] sm:min-h-[360px] bg-navy-900 overflow-hidden ${isEven ? 'lg:order-2' : ''}">
+          <article id="${sec.id}" class="scroll-mt-28 rounded-2xl bg-white border border-slate-200 shadow-enterprise overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch force-mobile-stack">
+            <div class="lg:col-span-6 relative min-h-[280px] sm:min-h-[360px] bg-navy-900 overflow-hidden ${isEven ? 'lg:order-2 force-mobile-order' : ''}">
               <img
                 id="${imgId}"
                 src=""
@@ -1433,7 +1452,7 @@
               </div>
             </div>
 
-            <div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between space-y-6 ${isEven ? 'lg:order-1' : ''}">
+            <div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between space-y-6 ${isEven ? 'lg:order-1 force-mobile-order' : ''}">
               <div class="space-y-4">
                 <div class="inline-flex items-center gap-2 font-display text-xs font-extrabold text-teal-600 tracking-widest">
                   <span>STEP ${sec.num}</span>
@@ -1442,7 +1461,7 @@
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">${sec.title}</h2>
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${sec.summary}</p>
 
-                <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 force-mobile-stack">
                   ${sec.items.map(item => `
                     <div class="flex items-start gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                       <span class="w-5 h-5 rounded-md bg-teal-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">✓</span>
@@ -1479,28 +1498,89 @@
       }
     }
 
-    // SPA Page Navigation
-    function navigateTo(pageKey) {
-      const pages = ['main', 'transport', 'storage', 'global', 'organization', 'inquiry'];
-      pages.forEach((key) => {
+    // SPA Page Navigation with Mobile/Browser Back Button History Support
+    const VALID_PAGES = ['main', 'transport', 'storage', 'global', 'organization', 'inquiry'];
+    let currentActivePage = 'main';
+
+    function renderActivePage(pageKey, shouldScrollTop = true) {
+      const targetPage = VALID_PAGES.includes(pageKey) ? pageKey : 'main';
+      currentActivePage = targetPage;
+
+      VALID_PAGES.forEach((key) => {
         const el = document.getElementById('page-' + key);
         if (el) {
-          if (key === pageKey) el.classList.remove('hidden');
+          if (key === targetPage) el.classList.remove('hidden');
           else el.classList.add('hidden');
         }
       });
 
       document.querySelectorAll('.nav-link').forEach((link) => {
         const target = link.getAttribute('data-nav');
-        if (target === pageKey) {
+        if (target === targetPage) {
           link.className = 'nav-link px-4 py-2 rounded-lg text-sm font-bold text-teal-600 bg-sky-50/80 transition';
         } else {
           link.className = 'nav-link px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-navy-900 hover:bg-slate-100 transition';
         }
       });
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (shouldScrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
+
+    function navigateTo(pageKey, options = {}) {
+      const targetPage = VALID_PAGES.includes(pageKey) ? pageKey : 'main';
+      const { skipHistory = false, scrollTop = true } = options;
+
+      // Close mobile drawer or admin modal if open
+      toggleMobileDrawer(false);
+      closeAdminAuthModal();
+
+      renderActivePage(targetPage, scrollTop);
+
+      if (!skipHistory) {
+        const targetHash = targetPage === 'main' ? '#main' : `#${targetPage}`;
+        try {
+          if (window.location.hash !== targetHash) {
+            history.pushState({ page: targetPage }, '', targetHash);
+          }
+        } catch (e) {
+          window.location.hash = targetHash;
+        }
+      }
+    }
+
+    // Handle Mobile Hardware/Gesture Back Button & Browser Back/Forward
+    window.addEventListener('popstate', (event) => {
+      // 1. If mobile menu drawer is open, close it first instead of exiting
+      const drawer = document.getElementById('mobile-drawer');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        toggleMobileDrawer(false);
+        try {
+          history.pushState({ page: currentActivePage }, '', `#${currentActivePage}`);
+        } catch (e) {}
+        return;
+      }
+
+      // 2. If admin modal is open, close it first
+      const adminModal = document.getElementById('admin-auth-modal');
+      if (adminModal && !adminModal.classList.contains('hidden')) {
+        closeAdminAuthModal();
+        try {
+          history.pushState({ page: currentActivePage }, '', `#${currentActivePage}`);
+        } catch (e) {}
+        return;
+      }
+
+      // 3. Navigate to the previous SPA page stored in history or URL hash
+      const hashPage = (window.location.hash || '').replace(/^#/, '');
+      const statePage = event.state && event.state.page ? event.state.page : '';
+      const resolvedPage = VALID_PAGES.includes(statePage)
+        ? statePage
+        : (VALID_PAGES.includes(hashPage) ? hashPage : 'main');
+
+      renderActivePage(resolvedPage, true);
+    });
 
     // =========================================================================
     // CUSTOMER INQUIRY BOARD, HIDDEN ADMIN RECIPIENT MANAGER & EMAIL DISPATCH
@@ -2166,7 +2246,7 @@
       }).join('');
     }
 
-    // Initialize All Sections, Board, Static Images & Hero Carousel
+    // Initialize All Sections, Board, Static Images, History State & Hero Carousel
     document.addEventListener('DOMContentLoaded', () => {
       applyImageCandidates(document.getElementById('core-transport-img'), coreTransportCandidates, 'LOGIWAVE+TRANSPORT');
       applyImageCandidates(document.getElementById('core-storage-img'), storageCenterCandidates, 'LOGIWAVE+STORAGE');
@@ -2181,6 +2261,16 @@
       renderInquiryBoard();
       selectHeroSlide(0, true);
       startHeroAutoSlide();
+
+      // Initialize browser history state so mobile back button navigates within SPA pages
+      const initialHash = (window.location.hash || '').replace(/^#/, '');
+      const initialPage = VALID_PAGES.includes(initialHash) ? initialHash : 'main';
+      try {
+        history.replaceState({ page: initialPage }, '', `#${initialPage}`);
+      } catch (e) {}
+      if (initialPage !== 'main') {
+        renderActivePage(initialPage, false);
+      }
     });
   </script>
 </body>
