@@ -1688,8 +1688,9 @@
     const STORAGE_KEY_ADMIN_PIN = 'logiwave_admin_pin_6_v1';
     const STORAGE_KEY_RECIPIENTS = 'logiwave_admin_recipients_v1';
     const STORAGE_KEY_INQUIRIES = 'logiwave_inquiry_records_v1';
-    // Public cross-device JSON REST storage for PC <-> Mobile real-time inquiry sync
-    const CLOUD_INQUIRY_SYNC_URL = 'https://json.extendsclass.com/bin/2b67c5e9b71c';
+    // Cross-device public JSON store (auto-bootstrapped via jsonblob API)
+    const CLOUD_BOOTSTRAP_URL = 'https://jsonblob.com/api/jsonBlob';
+    const CLOUD_FIXED_BLOB_URL = 'https://jsonblob.com/api/jsonBlob/1316719842561417216';
     const INQUIRIES_PER_PAGE = 5;
 
     let isAdminMode = false;
@@ -1851,19 +1852,37 @@
                 name: att.name,
                 sizeLabel: att.sizeLabel,
                 isImage: att.isImage,
-                dataUrl: att.dataUrl && att.dataUrl.length < 120000 ? att.dataUrl : ''
+                dataUrl: att.dataUrl && att.dataUrl.length < 100000 ? att.dataUrl : ''
               }))
             : []
         }));
 
-        await fetch(CLOUD_INQUIRY_SYNC_URL, {
+        const payloadBody = JSON.stringify({
+          app: 'LOGIWAVE_INQUIRIES_2026',
+          inquiries: compactList,
+          updatedAt: Date.now()
+        });
+
+        const putRes = await fetch(CLOUD_FIXED_BLOB_URL, {
           method: 'PUT',
           keepalive: true,
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
           },
-          body: JSON.stringify({ inquiries: compactList, updatedAt: Date.now() })
+          body: payloadBody
         });
+
+        if (!putRes.ok && putRes.status === 404) {
+          await fetch(CLOUD_BOOTSTRAP_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: payloadBody
+          });
+        }
       } catch (e) {}
     }
 
@@ -1871,36 +1890,41 @@
       if (isSyncingCloud) return;
       isSyncingCloud = true;
       try {
-        const res = await fetch(`${CLOUD_INQUIRY_SYNC_URL}?t=${Date.now()}`, {
+        const res = await fetch(`${CLOUD_FIXED_BLOB_URL}?_=${Date.now()}`, {
           method: 'GET',
-          cache: 'no-store'
+          cache: 'no-store',
+          headers: {
+            'Accept': 'application/json'
+          }
         });
         if (!res.ok) {
           if (res.status === 404) {
             await syncInquiriesToCloud();
           }
+          if (!silent) {
+            showInquiryToast('클라우드 동기화 서버에 초기 데이터를 연결했습니다. 다시 한 번 눌러주세요.');
+          }
           return;
         }
-        const text = await res.text();
-        if (!text) return;
-        const data = JSON.parse(text);
+        const data = await res.json();
         if (data && Array.isArray(data.inquiries) && data.inquiries.length > 0) {
-          const beforeCount = inquiryRecords.length;
+          const beforeJson = JSON.stringify(inquiryRecords.map(i => ({ id: i.id, reply: i.reply, updatedAt: i.updatedAt })));
           inquiryRecords = mergeInquiryLists(inquiryRecords, data.inquiries);
           saveInquiries(inquiryRecords);
           renderInquiryBoard();
-          if (inquiryRecords.length > beforeCount) {
+          const afterJson = JSON.stringify(inquiryRecords.map(i => ({ id: i.id, reply: i.reply, updatedAt: i.updatedAt })));
+          if (beforeJson !== afterJson) {
             await syncInquiriesToCloud();
           }
           if (!silent) {
-            showInquiryToast(`최신 고객 문의 목록을 동기화했습니다. (총 ${inquiryRecords.length}건)`);
+            showInquiryToast(`PC·모바일 최신 고객 문의 내역이 동기화되었습니다. (총 ${inquiryRecords.length}건)`);
           }
         } else {
           await syncInquiriesToCloud();
         }
       } catch (e) {
         if (!silent) {
-          showInquiryToast('네트워크 상태를 확인한 뒤 다시 새로고침해 주세요.');
+          showInquiryToast('동기화 연결을 확인해 주세요. 이메일 본문의 바로가기 링크로도 즉시 열람 가능합니다.');
         }
       } finally {
         isSyncingCloud = false;
@@ -1934,12 +1958,10 @@
 
     function importInquiryFromUrlParam() {
       try {
-        const hash = window.location.hash || '';
-        const queryPart = hash.includes('?') ? hash.split('?')[1] : window.location.search.replace(/^\?/, '');
-        if (!queryPart) return false;
-        const params = new URLSearchParams(queryPart);
-        const syncToken = params.get('sync');
-        if (!syncToken) return false;
+        const fullHref = window.location.href || '';
+        const match = fullHref.match(/[?&]sync=([^&#]+)/);
+        if (!match || !match[1]) return false;
+        const syncToken = match[1];
 
         const bin = atob(decodeURIComponent(syncToken));
         const bytes = new Uint8Array(bin.length);
@@ -1958,7 +1980,7 @@
           saveInquiries(inquiryRecords);
           syncInquiriesToCloud();
           try {
-            history.replaceState({ page: 'inquiry' }, '', '#inquiry');
+            history.replaceState({ page: 'inquiry' }, '', `${window.location.pathname}#inquiry`);
           } catch (e) {}
           return true;
         }
@@ -2230,7 +2252,7 @@
       const targets = activeList.length > 0 ? activeList : [{ email: 'lw0730@logiwave.co.kr', name: '대표 수신함' }];
       const syncToken = encodeInquiryForUrl(payload);
       const directMobileUrl = syncToken
-        ? `https://www.logiwave.co.kr/#inquiry?sync=${syncToken}`
+        ? `https://www.logiwave.co.kr/?sync=${syncToken}#inquiry`
         : 'https://www.logiwave.co.kr/#inquiry';
 
       targets.forEach((recipient) => {
