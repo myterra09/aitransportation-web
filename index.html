@@ -1705,7 +1705,139 @@
     let editingCustomerInquiryId = null;
     let pendingCustomerDeleteId = null;
     let selectedAttachmentFiles = [];
-// ... existing code ... -->
+
+    function getStoredAdminPin() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_ADMIN_PIN);
+        return saved && /^\d{6}$/.test(saved) ? saved : DEFAULT_ADMIN_PIN_6;
+      } catch (e) {
+        return DEFAULT_ADMIN_PIN_6;
+      }
+    }
+
+    function setStoredAdminPin(newPin) {
+      try {
+        localStorage.setItem(STORAGE_KEY_ADMIN_PIN, newPin);
+      } catch (e) {}
+    }
+
+    const defaultRecipients = [
+      { id: 1, dept: '경영지원팀', name: '대표 수신함', email: 'lw0730@logiwave.co.kr', active: true }
+    ];
+
+    function loadRecipients() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RECIPIENTS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return defaultRecipients;
+    }
+
+    function saveRecipients(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_RECIPIENTS, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    let adminRecipients = loadRecipients();
+
+    const defaultInquiries = [
+      {
+        id: 103,
+        company: '(주)한빛바이오',
+        manager: '박지훈 과장',
+        phone: '010-2345-6789',
+        email: 'jh.park@hanbitbio.co.kr',
+        service: '운송서비스',
+        content: '오송~수도권 병원 KGSP 냉장 의약품 주 3회 정기 배차 및 온도기록지 연동 견적 문의드립니다.',
+        secret: true,
+        password: '1234',
+        date: '2026-12-01',
+        updatedAt: 1764598800000,
+        attachments: [],
+        reply: '안녕하세요, LOGIWAVE 의약품 물류전담팀입니다. 2~8도 정온 차량 정기배차 단가표를 메일로 발송드렸습니다.',
+        emailSent: true,
+        emailSentAt: '2026-12-01 14:20'
+      },
+      {
+        id: 102,
+        company: '그린코스메틱코리아',
+        manager: '이수진 대리',
+        phone: '010-3456-7890',
+        email: 'sj.lee@greencos.co.kr',
+        service: '보관서비스',
+        content: '350파렛트 규모 상온 보관 및 WMS 실시간 재고 연동, 올리브영/쿠팡 납품 대행 상담 요청합니다.',
+        secret: false,
+        password: '',
+        date: '2026-11-30',
+        updatedAt: 1764512400000,
+        attachments: [],
+        reply: '담당 물류컨설턴트가 배정되었습니다. 유선(063-715-0730)으로 맞춤형 보관·출고 설계안을 안내해 드리겠습니다.',
+        emailSent: true,
+        emailSentAt: '2026-11-30 16:45'
+      },
+      {
+        id: 101,
+        company: '대한정밀소재',
+        manager: '최민석 부장',
+        phone: '010-4567-8901',
+        email: 'ms.choi@daehanmat.co.kr',
+        service: '수출입 물류서비스',
+        content: '이차전지 설비 무진동 내륙운송 및 부산항 40FT 오픈탑 컨테이너 수출 DDP 조건 견적 요청드립니다.',
+        secret: true,
+        password: '7777',
+        date: '2026-11-29',
+        updatedAt: 1764426000000,
+        attachments: [],
+        reply: '',
+        emailSent: false,
+        emailSentAt: ''
+      }
+    ];
+
+    function loadInquiries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_INQUIRIES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return defaultInquiries.map(item => ({ ...item }));
+    }
+
+    function saveInquiries(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function mergeInquiryLists(localList, remoteList) {
+      const mergedMap = new Map();
+      (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
+        if (item && item.id != null) mergedMap.set(item.id, { ...item });
+      });
+      (Array.isArray(localList) ? localList : []).forEach((item) => {
+        if (!item || item.id == null) return;
+        const existing = mergedMap.get(item.id);
+        if (!existing) {
+          mergedMap.set(item.id, { ...item });
+        } else {
+          const localTime = item.updatedAt || 0;
+          const remoteTime = existing.updatedAt || 0;
+          const winner = localTime >= remoteTime ? { ...existing, ...item } : { ...item, ...existing };
+          if (!winner.attachments || winner.attachments.length === 0) {
+            winner.attachments = item.attachments || existing.attachments || [];
+          }
+          mergedMap.set(item.id, winner);
+        }
+      });
+      return Array.from(mergedMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+    }
+
     async function resolveSharedCloudBlobUrl() {
       // 1. Check shared index first so PC and Mobile always point to the exact same real bucket ID
       try {
