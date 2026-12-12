@@ -753,6 +753,9 @@
               <p class="text-xs text-slate-600 mt-0.5">고객이 문의를 등록하면 아래에서 <strong class="text-teal-600">발송 ON</strong>으로 설정된 모든 담당자 이메일로 문의 내용이 자동 전송됩니다.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="copyMobileFullSyncLink()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-xs font-bold text-white transition shadow-sm">
+                📱 모바일 동기화 링크 복사
+              </button>
               <button type="button" onclick="toggleAdminPinChangeBox()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-navy-900 transition">
                 🔑 관리자 비밀번호(6자리) 변경
               </button>
@@ -1688,9 +1691,10 @@
     const STORAGE_KEY_ADMIN_PIN = 'logiwave_admin_pin_6_v1';
     const STORAGE_KEY_RECIPIENTS = 'logiwave_admin_recipients_v1';
     const STORAGE_KEY_INQUIRIES = 'logiwave_inquiry_records_v1';
-    // Cross-device public JSON store (auto-bootstrapped via jsonblob API)
-    const CLOUD_BOOTSTRAP_URL = 'https://jsonblob.com/api/jsonBlob';
-    const CLOUD_FIXED_BLOB_URL = 'https://jsonblob.com/api/jsonBlob/1316719842561417216';
+    const STORAGE_KEY_CLOUD_BUCKET_ID = 'logiwave_cloud_blob_id_v2';
+    // Public CORS-enabled JSON storage + dynamic bucket bootstrap
+    const JSONBLOB_API_BASE = 'https://jsonblob.com/api/jsonBlob';
+    const KVDB_PUBLIC_INDEX_URL = 'https://kvdb.io/8kP4mN9vX2qR7wL5zT1yBc/logiwave_blob_id';
     const INQUIRIES_PER_PAGE = 5;
 
     let isAdminMode = false;
@@ -1701,150 +1705,67 @@
     let editingCustomerInquiryId = null;
     let pendingCustomerDeleteId = null;
     let selectedAttachmentFiles = [];
-
-    const defaultRecipients = [
-      {
-        id: 1,
-        dept: '경영지원·물류총괄',
-        name: '대표 수신함',
-        email: 'lw0730@logiwave.co.kr',
-        active: true
-      }
-    ];
-
-    function getStoredAdminPin() {
+// ... existing code ... -->
+    async function resolveSharedCloudBlobUrl() {
+      // 1. Check shared index first so PC and Mobile always point to the exact same real bucket ID
       try {
-        const saved = localStorage.getItem(STORAGE_KEY_ADMIN_PIN);
-        if (saved && /^\d{6}$/.test(saved)) return saved;
-      } catch (e) {}
-      return DEFAULT_ADMIN_PIN_6;
-    }
-
-    function setStoredAdminPin(newPin) {
-      try {
-        localStorage.setItem(STORAGE_KEY_ADMIN_PIN, newPin);
-      } catch (e) {}
-    }
-
-    function loadRecipients() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_RECIPIENTS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (e) {}
-      return [...defaultRecipients];
-    }
-
-    function saveRecipients(list) {
-      try {
-        localStorage.setItem(STORAGE_KEY_RECIPIENTS, JSON.stringify(list));
-      } catch (e) {}
-    }
-
-    let adminRecipients = loadRecipients();
-
-    function loadInquiries() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_INQUIRIES);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (e) {}
-      return [
-        {
-          id: 103,
-          company: '(주)한빛바이오',
-          manager: '박지훈 과장',
-          phone: '010-2345-6789',
-          email: 'jh.park@hanbitbio.co.kr',
-          service: '운송서비스',
-          content: '오송~수도권 병원 KGSP 냉장 의약품 주 3회 정기 배차 및 온도기록지 연동 견적 문의드립니다.',
-          secret: true,
-          password: '1234',
-          date: '2026-12-01',
-          updatedAt: 1733030400000,
-          attachments: [],
-          reply: '안녕하세요, LOGIWAVE 의약품 물류전담팀입니다. 2~8도 정온 차량 정기배차 단가표를 메일로 발송드렸습니다.',
-          emailSent: true,
-          emailSentAt: '2026-12-01 14:20'
-        },
-        {
-          id: 102,
-          company: '그린코스메틱코리아',
-          manager: '이수진 대리',
-          phone: '010-3456-7890',
-          email: 'sj.lee@greencos.co.kr',
-          service: '보관서비스',
-          content: '350파렛트 규모 상온 보관 및 WMS 실시간 재고 연동, 올리브영/쿠팡 납품 대행 상담 요청합니다.',
-          secret: false,
-          password: '',
-          date: '2026-11-30',
-          updatedAt: 1732944000000,
-          attachments: [],
-          reply: '담당 물류컨설턴트가 배정되었습니다. 유선(063-715-0730)으로 맞춤형 보관·출고 설계안을 안내해 드리겠습니다.',
-          emailSent: true,
-          emailSentAt: '2026-11-30 16:45'
-        },
-        {
-          id: 101,
-          company: '대한정밀소재',
-          manager: '최민석 부장',
-          phone: '010-4567-8901',
-          email: 'ms.choi@daehanmat.co.kr',
-          service: '수출입 물류서비스',
-          content: '이차전지 설비 무진동 내륙운송 및 부산항 40FT 오픈탑 컨테이너 수출 DDP 조건 견적 요청드립니다.',
-          secret: true,
-          password: '7777',
-          date: '2026-11-29',
-          updatedAt: 1732857600000,
-          attachments: [],
-          reply: '',
-          emailSent: false,
-          emailSentAt: ''
-        }
-      ];
-    }
-
-    function saveInquiries(list) {
-      try {
-        localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(list));
-      } catch (e) {}
-    }
-
-    function mergeInquiryLists(localList, remoteList) {
-      const mergedMap = new Map();
-      (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
-        if (item && item.id) mergedMap.set(item.id, item);
-      });
-      (Array.isArray(localList) ? localList : []).forEach((item) => {
-        if (!item || !item.id) return;
-        const existing = mergedMap.get(item.id);
-        if (!existing) {
-          mergedMap.set(item.id, item);
-        } else {
-          const localTime = item.updatedAt || 0;
-          const remoteTime = existing.updatedAt || 0;
-          if (localTime >= remoteTime) {
-            mergedMap.set(item.id, {
-              ...item,
-              attachments: (item.attachments && item.attachments.length > 0) ? item.attachments : (existing.attachments || [])
-            });
-          } else {
-            mergedMap.set(item.id, {
-              ...existing,
-              attachments: (existing.attachments && existing.attachments.length > 0) ? existing.attachments : (item.attachments || [])
-            });
+        const idxRes = await fetch(`${KVDB_PUBLIC_INDEX_URL}?_=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (idxRes.ok) {
+          const remoteBlobId = (await idxRes.text()).trim();
+          if (remoteBlobId && /^[a-zA-Z0-9-]{10,}$/.test(remoteBlobId)) {
+            try { localStorage.setItem(STORAGE_KEY_CLOUD_BUCKET_ID, remoteBlobId); } catch (e) {}
+            return `${JSONBLOB_API_BASE}/${remoteBlobId}`;
           }
         }
-      });
-      return Array.from(mergedMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+      } catch (e) {}
+
+      // 2. Fallback to locally cached valid bucket ID
+      try {
+        const cachedId = localStorage.getItem(STORAGE_KEY_CLOUD_BUCKET_ID);
+        if (cachedId && /^[a-zA-Z0-9-]{10,}$/.test(cachedId)) {
+          return `${JSONBLOB_API_BASE}/${cachedId}`;
+        }
+      } catch (e) {}
+
+      // 3. Create a brand new real bucket via POST and register its ID in the shared index
+      try {
+        const createRes = await fetch(JSONBLOB_API_BASE, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            app: 'LOGIWAVE_INQUIRIES_2026',
+            inquiries: inquiryRecords.slice(0, 60),
+            updatedAt: Date.now()
+          })
+        });
+        if (createRes.ok) {
+          const locationHeader = createRes.headers.get('Location') || createRes.headers.get('x-jsonblob') || '';
+          const newId = locationHeader.split('/').pop().trim();
+          if (newId) {
+            try { localStorage.setItem(STORAGE_KEY_CLOUD_BUCKET_ID, newId); } catch (e) {}
+            await fetch(KVDB_PUBLIC_INDEX_URL, {
+              method: 'POST',
+              body: newId
+            }).catch(() => {});
+            return `${JSONBLOB_API_BASE}/${newId}`;
+          }
+        }
+      } catch (e) {}
+
+      return '';
     }
 
     async function syncInquiriesToCloud() {
       try {
+        const blobUrl = await resolveSharedCloudBlobUrl();
+        if (!blobUrl) return;
+
         const compactList = inquiryRecords.slice(0, 60).map((item) => ({
           ...item,
           attachments: Array.isArray(item.attachments)
@@ -1863,7 +1784,7 @@
           updatedAt: Date.now()
         });
 
-        const putRes = await fetch(CLOUD_FIXED_BLOB_URL, {
+        await fetch(blobUrl, {
           method: 'PUT',
           keepalive: true,
           headers: {
@@ -1872,17 +1793,6 @@
           },
           body: payloadBody
         });
-
-        if (!putRes.ok && putRes.status === 404) {
-          await fetch(CLOUD_BOOTSTRAP_URL, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            body: payloadBody
-          });
-        }
       } catch (e) {}
     }
 
@@ -1890,7 +1800,15 @@
       if (isSyncingCloud) return;
       isSyncingCloud = true;
       try {
-        const res = await fetch(`${CLOUD_FIXED_BLOB_URL}?_=${Date.now()}`, {
+        const blobUrl = await resolveSharedCloudBlobUrl();
+        if (!blobUrl) {
+          if (!silent) {
+            showInquiryToast('클라우드 연결 대기 중입니다. 메일 본문 안의 바로가기 링크를 누르시면 즉시 열람됩니다.');
+          }
+          return;
+        }
+
+        const res = await fetch(`${blobUrl}?_=${Date.now()}`, {
           method: 'GET',
           cache: 'no-store',
           headers: {
@@ -1899,10 +1817,8 @@
         });
         if (!res.ok) {
           if (res.status === 404) {
+            try { localStorage.removeItem(STORAGE_KEY_CLOUD_BUCKET_ID); } catch (e) {}
             await syncInquiriesToCloud();
-          }
-          if (!silent) {
-            showInquiryToast('클라우드 동기화 서버에 초기 데이터를 연결했습니다. 다시 한 번 눌러주세요.');
           }
           return;
         }
@@ -1924,16 +1840,16 @@
         }
       } catch (e) {
         if (!silent) {
-          showInquiryToast('동기화 연결을 확인해 주세요. 이메일 본문의 바로가기 링크로도 즉시 열람 가능합니다.');
+          showInquiryToast('네트워크 상태를 확인해 주세요. 이메일의 바로가기 링크를 클릭해도 즉시 반영됩니다.');
         }
       } finally {
         isSyncingCloud = false;
       }
     }
 
-    function encodeInquiryForUrl(payload) {
+    function encodeInquiryListForUrl(list) {
       try {
-        const minimal = {
+        const minimalList = (Array.isArray(list) ? list : []).slice(0, 15).map((payload) => ({
           id: payload.id,
           company: payload.company,
           manager: payload.manager,
@@ -1944,39 +1860,64 @@
           secret: Boolean(payload.secret),
           password: payload.password || '',
           date: payload.date,
+          reply: payload.reply || '',
+          emailSent: Boolean(payload.emailSent),
+          emailSentAt: payload.emailSentAt || '',
           updatedAt: payload.updatedAt || Date.now()
-        };
-        const jsonStr = JSON.stringify(minimal);
+        }));
+        const jsonStr = JSON.stringify(minimalList);
         const bytes = new TextEncoder().encode(jsonStr);
         let bin = '';
         bytes.forEach((b) => { bin += String.fromCharCode(b); });
-        return encodeURIComponent(btoa(bin));
+        // URL-safe Base64 so mobile email apps never break '+' or '/' characters
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       } catch (e) {
         return '';
       }
     }
 
+    function copyMobileFullSyncLink() {
+      const token = encodeInquiryListForUrl(inquiryRecords);
+      if (!token) return;
+      const syncUrl = `https://www.logiwave.co.kr/?sync=${token}#inquiry`;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = syncUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showInquiryToast('모바일 동기화 전용 링크가 복사되었습니다! 카카오톡이나 메일로 스마트폰에 보내서 열면 PC의 모든 문의글이 모바일에 즉시 저장됩니다.');
+      } catch (e) {
+        showInquiryToast('링크 복사에 실패했습니다.');
+      }
+      document.body.removeChild(tempInput);
+    }
+
     function importInquiryFromUrlParam() {
       try {
         const fullHref = window.location.href || '';
-        const match = fullHref.match(/[?&]sync=([^&#]+)/);
+        const match = fullHref.match(/[?&#]sync=([A-Za-z0-9\-_%+=]+)/);
         if (!match || !match[1]) return false;
-        const syncToken = match[1];
 
-        const bin = atob(decodeURIComponent(syncToken));
+        let rawToken = decodeURIComponent(match[1]).replace(/-/g, '+').replace(/_/g, '/');
+        while (rawToken.length % 4 !== 0) rawToken += '=';
+
+        const bin = atob(rawToken);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         const jsonStr = new TextDecoder().decode(bytes);
-        const imported = JSON.parse(jsonStr);
+        const parsed = JSON.parse(jsonStr);
 
-        if (imported && imported.id && imported.company) {
-          inquiryRecords = mergeInquiryLists(inquiryRecords, [{
-            ...imported,
+        const incomingArray = Array.isArray(parsed) ? parsed : (parsed && parsed.id ? [parsed] : []);
+        if (incomingArray.length > 0) {
+          const normalized = incomingArray.map((item) => ({
+            ...item,
             attachments: [],
-            reply: imported.reply || '',
-            emailSent: Boolean(imported.emailSent),
-            emailSentAt: imported.emailSentAt || ''
-          }]);
+            reply: item.reply || '',
+            emailSent: Boolean(item.emailSent),
+            emailSentAt: item.emailSentAt || ''
+          }));
+          inquiryRecords = mergeInquiryLists(inquiryRecords, normalized);
           saveInquiries(inquiryRecords);
           syncInquiriesToCloud();
           try {
@@ -2250,7 +2191,7 @@
     function dispatchInquiryToAdminEmails(payload, rawFiles = []) {
       const activeList = adminRecipients.filter(r => r.active && r.email);
       const targets = activeList.length > 0 ? activeList : [{ email: 'lw0730@logiwave.co.kr', name: '대표 수신함' }];
-      const syncToken = encodeInquiryForUrl(payload);
+      const syncToken = encodeInquiryListForUrl([payload]);
       const directMobileUrl = syncToken
         ? `https://www.logiwave.co.kr/?sync=${syncToken}#inquiry`
         : 'https://www.logiwave.co.kr/#inquiry';
@@ -2269,7 +2210,7 @@
         formData.append('서비스구분', payload.service);
         formData.append('문의내용', payload.content);
         formData.append('접수일자', payload.date);
-        formData.append('PC·모바일_즉시열람·답변링크', directMobileUrl);
+        formData.append('모바일_바로열람·답변링크', directMobileUrl);
 
         (rawFiles || []).slice(0, 3).forEach((file, idx) => {
           formData.append(`attachment_${idx + 1}`, file, file.name);
