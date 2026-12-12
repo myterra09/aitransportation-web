@@ -927,12 +927,17 @@
           </div>
 
           <div id="inquiry-board-col" class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
               <div>
                 <h2 class="text-lg font-extrabold text-navy-900">실시간 견적 · 물류 문의 현황</h2>
                 <p class="text-xs text-slate-500 mt-0.5">비밀글은 등록 시 설정한 <strong>숫자 4자리 비밀번호</strong>로 열람 가능하며, 관리자는 인증 후 전체 열람 및 답변이 가능합니다.</p>
               </div>
-              <span id="inquiry-count-badge" class="px-3 py-1 rounded-full bg-sky-50 text-navy-900 font-display text-xs font-extrabold">총 3건</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="fetchInquiriesFromCloud(false)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-teal-600 text-slate-700 hover:text-white text-[11px] font-bold transition" title="PC와 모바일의 최신 문의 내역을 즉시 동기화합니다">
+                  🔄 새로고침
+                </button>
+                <span id="inquiry-count-badge" class="px-3 py-1 rounded-full bg-sky-50 text-navy-900 font-display text-xs font-extrabold">총 3건</span>
+              </div>
             </div>
 
             <!-- Inquiry Search & Date Range Filter Bar (Admin Mode ON Only) -->
@@ -1683,7 +1688,8 @@
     const STORAGE_KEY_ADMIN_PIN = 'logiwave_admin_pin_6_v1';
     const STORAGE_KEY_RECIPIENTS = 'logiwave_admin_recipients_v1';
     const STORAGE_KEY_INQUIRIES = 'logiwave_inquiry_records_v1';
-    const CLOUD_INQUIRY_SYNC_URL = 'https://jsonblob.com/api/jsonBlob/019518a2-7c4e-7b2a-9f10-logiwave2026';
+    // Public cross-device KV storage bucket for PC <-> Mobile real-time inquiry sync
+    const CLOUD_INQUIRY_SYNC_URL = 'https://kvdb.io/A2x9LpQw7RmN4vK8jT3yZs/logiwave_inquiries_prod_v1';
     const INQUIRIES_PER_PAGE = 5;
 
     let isAdminMode = false;
@@ -1696,16 +1702,21 @@
     let selectedAttachmentFiles = [];
 
     const defaultRecipients = [
-      { id: 'rec-1', dept: '경영지원팀', name: '담당 매니저', email: 'lw0730@logiwave.co.kr', active: true }
+      {
+        id: 1,
+        dept: '경영지원·물류총괄',
+        name: '대표 수신함',
+        email: 'lw0730@logiwave.co.kr',
+        active: true
+      }
     ];
 
     function getStoredAdminPin() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY_ADMIN_PIN);
-        return saved && /^\d{6}$/.test(saved) ? saved : DEFAULT_ADMIN_PIN_6;
-      } catch (e) {
-        return DEFAULT_ADMIN_PIN_6;
-      }
+        if (saved && /^\d{6}$/.test(saved)) return saved;
+      } catch (e) {}
+      return DEFAULT_ADMIN_PIN_6;
     }
 
     function setStoredAdminPin(newPin) {
@@ -1722,7 +1733,7 @@
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultRecipients));
+      return [...defaultRecipients];
     }
 
     function saveRecipients(list) {
@@ -1733,57 +1744,6 @@
 
     let adminRecipients = loadRecipients();
 
-    const defaultInquiries = [
-      {
-        id: 103,
-        company: '(주)한빛바이오',
-        manager: '박지훈 과장',
-        phone: '010-2345-6789',
-        email: 'jh.park@hanbitbio.co.kr',
-        service: '운송서비스',
-        content: '오송~수도권 병원 KGSP 냉장 의약품 주 3회 정기 배차 및 온도기록지 연동 견적 문의드립니다.',
-        secret: true,
-        password: '1234',
-        date: '2026-12-01',
-        attachments: [],
-        reply: '안녕하세요, (주)로지웨이브 의약품 물류전담팀입니다. 2~8도 정온 차량 정기배차 단가표를 메일로 발송드렸습니다.',
-        emailSent: true,
-        emailSentAt: '2026-12-01 14:20'
-      },
-      {
-        id: 102,
-        company: '그린코스메틱코리아',
-        manager: '이수진 대리',
-        phone: '010-3456-7890',
-        email: 'sj.lee@greencos.co.kr',
-        service: '보관서비스',
-        content: '350파렛트 규모 상온 보관 및 WMS 실시간 재고 연동, 올리브영/쿠팡 납품 대행 상담 요청합니다.',
-        secret: false,
-        password: '',
-        date: '2026-11-30',
-        attachments: [],
-        reply: '담당 물류컨설턴트가 배정되었습니다. 유선(063-715-0730)으로 맞춤형 보관·출고 설계안을 안내해 드리겠습니다.',
-        emailSent: true,
-        emailSentAt: '2026-11-30 16:45'
-      },
-      {
-        id: 101,
-        company: '대한정밀소재',
-        manager: '최민석 부장',
-        phone: '010-4567-8901',
-        email: 'ms.choi@daehanmat.co.kr',
-        service: '수출입 물류서비스',
-        content: '이차전지 설비 무진동 내륙운송 및 부산항 40FT 오픈탑 컨테이너 수출 DDP 조건 견적 요청드립니다.',
-        secret: true,
-        password: '7777',
-        date: '2026-11-29',
-        attachments: [],
-        reply: '',
-        emailSent: false,
-        emailSentAt: ''
-      }
-    ];
-
     function loadInquiries() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_INQUIRIES);
@@ -1792,7 +1752,59 @@
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultInquiries));
+      return [
+        {
+          id: 103,
+          company: '(주)한빛바이오',
+          manager: '박지훈 과장',
+          phone: '010-2345-6789',
+          email: 'jh.park@hanbitbio.co.kr',
+          service: '운송서비스',
+          content: '오송~수도권 병원 KGSP 냉장 의약품 주 3회 정기 배차 및 온도기록지 연동 견적 문의드립니다.',
+          secret: true,
+          password: '1234',
+          date: '2026-12-01',
+          updatedAt: 1733030400000,
+          attachments: [],
+          reply: '안녕하세요, LOGIWAVE 의약품 물류전담팀입니다. 2~8도 정온 차량 정기배차 단가표를 메일로 발송드렸습니다.',
+          emailSent: true,
+          emailSentAt: '2026-12-01 14:20'
+        },
+        {
+          id: 102,
+          company: '그린코스메틱코리아',
+          manager: '이수진 대리',
+          phone: '010-3456-7890',
+          email: 'sj.lee@greencos.co.kr',
+          service: '보관서비스',
+          content: '350파렛트 규모 상온 보관 및 WMS 실시간 재고 연동, 올리브영/쿠팡 납품 대행 상담 요청합니다.',
+          secret: false,
+          password: '',
+          date: '2026-11-30',
+          updatedAt: 1732944000000,
+          attachments: [],
+          reply: '담당 물류컨설턴트가 배정되었습니다. 유선(063-715-0730)으로 맞춤형 보관·출고 설계안을 안내해 드리겠습니다.',
+          emailSent: true,
+          emailSentAt: '2026-11-30 16:45'
+        },
+        {
+          id: 101,
+          company: '대한정밀소재',
+          manager: '최민석 부장',
+          phone: '010-4567-8901',
+          email: 'ms.choi@daehanmat.co.kr',
+          service: '수출입 물류서비스',
+          content: '이차전지 설비 무진동 내륙운송 및 부산항 40FT 오픈탑 컨테이너 수출 DDP 조건 견적 요청드립니다.',
+          secret: true,
+          password: '7777',
+          date: '2026-11-29',
+          updatedAt: 1732857600000,
+          attachments: [],
+          reply: '',
+          emailSent: false,
+          emailSentAt: ''
+        }
+      ];
     }
 
     function saveInquiries(list) {
@@ -1801,7 +1813,35 @@
       } catch (e) {}
     }
 
-    // Shared cloud sync so inquiries created on PC appear on Mobile and vice versa
+    function mergeInquiryLists(localList, remoteList) {
+      const mergedMap = new Map();
+      (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
+        if (item && item.id) mergedMap.set(item.id, item);
+      });
+      (Array.isArray(localList) ? localList : []).forEach((item) => {
+        if (!item || !item.id) return;
+        const existing = mergedMap.get(item.id);
+        if (!existing) {
+          mergedMap.set(item.id, item);
+        } else {
+          const localTime = item.updatedAt || 0;
+          const remoteTime = existing.updatedAt || 0;
+          if (localTime >= remoteTime) {
+            mergedMap.set(item.id, {
+              ...item,
+              attachments: (item.attachments && item.attachments.length > 0) ? item.attachments : (existing.attachments || [])
+            });
+          } else {
+            mergedMap.set(item.id, {
+              ...existing,
+              attachments: (existing.attachments && existing.attachments.length > 0) ? existing.attachments : (item.attachments || [])
+            });
+          }
+        }
+      });
+      return Array.from(mergedMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+    }
+
     async function syncInquiriesToCloud() {
       try {
         const compactList = inquiryRecords.slice(0, 60).map((item) => ({
@@ -1811,17 +1851,16 @@
                 name: att.name,
                 sizeLabel: att.sizeLabel,
                 isImage: att.isImage,
-                dataUrl: att.dataUrl && att.dataUrl.length < 180000 ? att.dataUrl : ''
+                dataUrl: att.dataUrl && att.dataUrl.length < 120000 ? att.dataUrl : ''
               }))
             : []
         }));
 
         await fetch(CLOUD_INQUIRY_SYNC_URL, {
-          method: 'PUT',
+          method: 'POST',
           keepalive: true,
           headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({ inquiries: compactList, updatedAt: Date.now() })
         });
@@ -1832,30 +1871,37 @@
       if (isSyncingCloud) return;
       isSyncingCloud = true;
       try {
-        const res = await fetch(CLOUD_INQUIRY_SYNC_URL, {
+        const res = await fetch(`${CLOUD_INQUIRY_SYNC_URL}?t=${Date.now()}`, {
           method: 'GET',
-          headers: { 'Accept': 'application/json' },
           cache: 'no-store'
         });
-        if (!res.ok) throw new Error('Cloud fetch unavailable');
-        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 404) {
+            await syncInquiriesToCloud();
+          }
+          return;
+        }
+        const text = await res.text();
+        if (!text) return;
+        const data = JSON.parse(text);
         if (data && Array.isArray(data.inquiries) && data.inquiries.length > 0) {
-          const localMap = new Map(inquiryRecords.map(r => [r.id, r]));
-          inquiryRecords = data.inquiries.map((cloudItem) => {
-            const localMatch = localMap.get(cloudItem.id);
-            if (localMatch && Array.isArray(localMatch.attachments) && localMatch.attachments.length > 0) {
-              return { ...cloudItem, attachments: localMatch.attachments };
-            }
-            return cloudItem;
-          });
+          const beforeCount = inquiryRecords.length;
+          inquiryRecords = mergeInquiryLists(inquiryRecords, data.inquiries);
           saveInquiries(inquiryRecords);
           renderInquiryBoard();
-          if (!silent) {
-            showInquiryToast('최신 고객 문의 목록을 서버와 동기화했습니다.');
+          if (inquiryRecords.length > beforeCount) {
+            await syncInquiriesToCloud();
           }
+          if (!silent) {
+            showInquiryToast(`최신 고객 문의 목록을 동기화했습니다. (총 ${inquiryRecords.length}건)`);
+          }
+        } else {
+          await syncInquiriesToCloud();
         }
       } catch (e) {
-        syncInquiriesToCloud();
+        if (!silent) {
+          showInquiryToast('네트워크 상태를 확인한 뒤 다시 새로고침해 주세요.');
+        }
       } finally {
         isSyncingCloud = false;
       }
@@ -1868,8 +1914,7 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/"/g, '&quot;');
     }
 
     function maskEmailAddress(email) {
@@ -1879,39 +1924,289 @@
       return `${maskedLocal}@${domain}`;
     }
 
-    function formatFileSize(bytes) {
-      if (!bytes || bytes < 1024) return `${bytes || 0} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    function showInquiryToast(message) {
+      const toast = document.getElementById('inquiry-toast');
+      const toastMsg = document.getElementById('inquiry-toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
     }
 
-    function fileToAttachmentMeta(file) {
-      return new Promise((resolve) => {
-        const isImage = Boolean(file.type && file.type.startsWith('image/'));
-        const meta = {
-          name: file.name,
-          sizeLabel: formatFileSize(file.size),
-          isImage,
-          dataUrl: ''
-        };
-        if (file.size <= 350 * 1024) {
-          const reader = new FileReader();
-          reader.onload = () => {
-            meta.dataUrl = typeof reader.result === 'string' ? reader.result : '';
-            resolve(meta);
-          };
-          reader.onerror = () => resolve(meta);
-          reader.readAsDataURL(file);
-        } else {
-          resolve(meta);
+    function toggleAdminMode() {
+      const btn = document.getElementById('btn-toggle-admin');
+      const adminPanel = document.getElementById('admin-recipient-panel');
+      const filterBar = document.getElementById('inquiry-search-filter-bar');
+
+      if (isAdminMode) {
+        isAdminMode = false;
+        if (btn) {
+          btn.textContent = '관리자 답변 모드: OFF';
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold border border-white/20 bg-white/10 hover:bg-white/20 text-white transition';
         }
+        if (adminPanel) adminPanel.classList.add('hidden');
+        if (filterBar) filterBar.classList.add('hidden');
+        resetInquiryFilters(false);
+        renderInquiryBoard();
+        showInquiryToast('관리자 답변 모드가 잠금 처리되었습니다.');
+      } else {
+        const modal = document.getElementById('admin-auth-modal');
+        const input = document.getElementById('admin-pin-input');
+        const err = document.getElementById('admin-auth-error');
+        switchAdminModalStep('login');
+        if (err) err.classList.add('hidden');
+        if (input) input.value = '';
+        if (modal) modal.classList.remove('hidden');
+        setTimeout(() => { if (input) input.focus(); }, 50);
+      }
+    }
+
+    function closeAdminAuthModal() {
+      const modal = document.getElementById('admin-auth-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function switchAdminModalStep(step) {
+      const loginStep = document.getElementById('admin-login-step');
+      const recoverStep = document.getElementById('admin-recover-step');
+      const err = document.getElementById('admin-auth-error');
+      const recErr = document.getElementById('recover-error-msg');
+      if (err) err.classList.add('hidden');
+      if (recErr) recErr.classList.add('hidden');
+      if (step === 'recover') {
+        if (loginStep) loginStep.classList.add('hidden');
+        if (recoverStep) recoverStep.classList.remove('hidden');
+      } else {
+        if (recoverStep) recoverStep.classList.add('hidden');
+        if (loginStep) loginStep.classList.remove('hidden');
+      }
+    }
+
+    function confirmAdminAuth(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-pin-input');
+      const err = document.getElementById('admin-auth-error');
+      const btn = document.getElementById('btn-toggle-admin');
+      const adminPanel = document.getElementById('admin-recipient-panel');
+      const filterBar = document.getElementById('inquiry-search-filter-bar');
+      if (!input) return;
+
+      if (input.value.trim() === getStoredAdminPin()) {
+        isAdminMode = true;
+        closeAdminAuthModal();
+        if (btn) {
+          btn.textContent = '관리자 답변 모드: ON';
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold border border-teal-400 bg-teal-600 text-white shadow transition';
+        }
+        if (adminPanel) adminPanel.classList.remove('hidden');
+        if (filterBar) filterBar.classList.remove('hidden');
+        renderAdminRecipients();
+        renderInquiryBoard();
+        showInquiryToast('관리자 인증이 완료되었습니다. 수신 이메일 관리, 조회 및 전체 답변 기능이 활성화되었습니다.');
+      } else {
+        if (err) err.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function verifyAdminRecoveryEmail(e) {
+      e.preventDefault();
+      const emailInput = document.getElementById('recover-admin-email');
+      const newPinInput = document.getElementById('recover-new-pin');
+      const errEl = document.getElementById('recover-error-msg');
+      if (!emailInput || !newPinInput) return;
+
+      const enteredEmail = emailInput.value.trim().toLowerCase();
+      const newPin = newPinInput.value.trim();
+      const matched = adminRecipients.some(r => r.email.toLowerCase() === enteredEmail);
+
+      if (!matched && enteredEmail !== 'lw0730@logiwave.co.kr') {
+        if (errEl) {
+          errEl.textContent = '등록된 관리자 수신 이메일과 일치하지 않습니다.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!/^\d{6}$/.test(newPin)) {
+        if (errEl) {
+          errEl.textContent = '새 비밀번호는 숫자 6자리로 입력해 주세요.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      setStoredAdminPin(newPin);
+      switchAdminModalStep('login');
+      const loginInput = document.getElementById('admin-pin-input');
+      if (loginInput) {
+        loginInput.value = newPin;
+        loginInput.focus();
+      }
+      showInquiryToast('새 6자리 관리자 비밀번호가 재설정되었습니다. 바로 로그인해 주세요.');
+    }
+
+    function toggleAdminPinChangeBox(forceState) {
+      const box = document.getElementById('admin-pin-change-box');
+      if (!box) return;
+      if (typeof forceState === 'boolean') {
+        box.classList.toggle('hidden', !forceState);
+      } else {
+        box.classList.toggle('hidden');
+      }
+    }
+
+    function changeAdminPinSubmit(e) {
+      e.preventDefault();
+      const cur = document.getElementById('pin-current').value.trim();
+      const next = document.getElementById('pin-new').value.trim();
+      const conf = document.getElementById('pin-confirm').value.trim();
+      const msgEl = document.getElementById('pin-change-msg');
+
+      if (cur !== getStoredAdminPin()) {
+        if (msgEl) {
+          msgEl.textContent = '현재 비밀번호가 일치하지 않습니다.';
+          msgEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!/^\d{6}$/.test(next) || next !== conf) {
+        if (msgEl) {
+          msgEl.textContent = '새 비밀번호 숫자 6자리가 서로 일치하지 않습니다.';
+          msgEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      setStoredAdminPin(next);
+      e.target.reset();
+      if (msgEl) msgEl.classList.add('hidden');
+      toggleAdminPinChangeBox(false);
+      showInquiryToast('관리자 전용 6자리 비밀번호가 성공적으로 변경되었습니다.');
+    }
+
+    function renderAdminRecipients() {
+      const listEl = document.getElementById('admin-recipient-list');
+      const countEl = document.getElementById('recipient-active-count');
+      if (!listEl) return;
+
+      const activeCount = adminRecipients.filter(r => r.active).length;
+      if (countEl) countEl.textContent = `활성 수신자 ${activeCount}명 / 전체 ${adminRecipients.length}명`;
+
+      listEl.innerHTML = adminRecipients.map((rec) => `
+        <div class="p-3.5 rounded-xl border ${rec.active ? 'border-teal-600/40 bg-sky-50/40' : 'border-slate-200 bg-slate-50/70 opacity-75'} flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-navy-900 text-white text-[10px] font-bold">${escapeHtml(rec.dept)}</span>
+              <span class="text-xs font-extrabold text-navy-900 truncate">${escapeHtml(rec.name)}</span>
+            </div>
+            <p class="font-display text-xs text-slate-600 truncate mt-1">${escapeHtml(rec.email)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="sendTestActivationEmail('${escapeHtml(rec.email)}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-navy-900 text-[11px] font-bold transition" title="최초 1회 FormSubmit 인증(Activate) 메일 발송">
+              인증메일 발송
+            </button>
+            <button type="button" onclick="toggleRecipientActive(${rec.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${rec.active ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'}">
+              ${rec.active ? '발송 ON' : '발송 OFF'}
+            </button>
+            ${adminRecipients.length > 1 ? `
+              <button type="button" onclick="deleteAdminRecipient(${rec.id})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[11px] font-bold transition">
+                삭제
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addAdminRecipient(e) {
+      e.preventDefault();
+      const dept = document.getElementById('rec-dept').value.trim();
+      const name = document.getElementById('rec-name').value.trim();
+      const email = document.getElementById('rec-email').value.trim();
+      if (!email) return;
+
+      const nextId = adminRecipients.length > 0 ? Math.max(...adminRecipients.map(r => r.id)) + 1 : 1;
+      adminRecipients.push({ id: nextId, dept, name, email, active: true });
+      saveRecipients(adminRecipients);
+      e.target.reset();
+      renderAdminRecipients();
+      showInquiryToast(`[${dept} ${name}] (${email}) 수신 담당자가 등록되었습니다. 최초 1회 '인증메일 발송' 후 메일함의 Activate Form을 눌러주세요.`);
+    }
+
+    function toggleRecipientActive(id) {
+      const target = adminRecipients.find(r => r.id === id);
+      if (!target) return;
+      target.active = !target.active;
+      saveRecipients(adminRecipients);
+      renderAdminRecipients();
+    }
+
+    function deleteAdminRecipient(id) {
+      if (adminRecipients.length <= 1) return;
+      adminRecipients = adminRecipients.filter(r => r.id !== id);
+      saveRecipients(adminRecipients);
+      renderAdminRecipients();
+      showInquiryToast('수신 담당자 목록에서 삭제되었습니다.');
+    }
+
+    function sendTestActivationEmail(targetEmail) {
+      const formData = new FormData();
+      formData.append('_subject', `[LOGIWAVE] 담당자 수신 이메일 인증 및 테스트 (${targetEmail})`);
+      formData.append('_template', 'box');
+      formData.append('_captcha', 'false');
+      formData.append('접수안내', '(주)로지웨이브 홈페이지 고객 문의 수신 담당자 인증 테스트 메일입니다.');
+      formData.append('수신담당자', targetEmail);
+
+      fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+        method: 'POST',
+        keepalive: true,
+        body: formData
+      }).catch(() => {});
+
+      showInquiryToast(`[${targetEmail}] 주소로 인증/테스트 메일을 발송했습니다. 메일함(또는 스팸함)에서 FormSubmit의 'Activate Form' 버튼을 1회 클릭해 주세요.`);
+    }
+
+    function dispatchInquiryToAdminEmails(payload, rawFiles = []) {
+      const activeList = adminRecipients.filter(r => r.active && r.email);
+      const targets = activeList.length > 0 ? activeList : [{ email: 'lw0730@logiwave.co.kr', name: '대표 수신함' }];
+
+      targets.forEach((recipient) => {
+        const formData = new FormData();
+        formData.append('_subject', `[LOGIWAVE 고객문의] ${payload.company} (${payload.service})`);
+        formData.append('_template', 'box');
+        formData.append('_captcha', 'false');
+        formData.append('접수안내', '(주)로지웨이브 홈페이지에서 새로운 고객 문의가 접수되었습니다.');
+        formData.append('수신담당자', `${recipient.name || '전담팀'} (${recipient.email})`);
+        formData.append('회사명', payload.company);
+        formData.append('담당자명', payload.manager);
+        formData.append('연락처', payload.phone || '-');
+        formData.append('고객이메일', payload.email);
+        formData.append('서비스구분', payload.service);
+        formData.append('문의내용', payload.content);
+        formData.append('접수일자', payload.date);
+        formData.append('PC·모바일_답변바로가기', 'https://www.logiwave.co.kr/#inquiry');
+
+        (rawFiles || []).slice(0, 3).forEach((file, idx) => {
+          formData.append(`attachment_${idx + 1}`, file, file.name);
+        });
+
+        fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient.email)}`, {
+          method: 'POST',
+          keepalive: true,
+          body: formData
+        }).catch(() => {});
       });
+    }
+
+    // Attachment Handlers
+    function formatFileBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
     function addAttachmentFiles(fileList) {
       const incoming = Array.from(fileList || []);
-      if (incoming.length === 0) return;
-
       for (const file of incoming) {
         if (selectedAttachmentFiles.length >= 3) {
           showInquiryToast('첨부파일은 최대 3개까지 등록할 수 있습니다.');
@@ -1921,9 +2216,7 @@
           showInquiryToast(`[${file.name}] 파일 용량이 10MB를 초과하여 제외되었습니다.`);
           continue;
         }
-        if (!selectedAttachmentFiles.some(f => f.name === file.name && f.size === file.size)) {
-          selectedAttachmentFiles.push(file);
-        }
+        selectedAttachmentFiles.push(file);
       }
       renderSelectedAttachments();
     }
@@ -1942,296 +2235,61 @@
       }
     }
 
-    function removeSelectedAttachment(idx) {
-      selectedAttachmentFiles.splice(idx, 1);
+    function removeSelectedAttachment(index) {
+      selectedAttachmentFiles.splice(index, 1);
       renderSelectedAttachments();
     }
 
     function renderSelectedAttachments() {
-      const box = document.getElementById('selected-attachments-list');
-      if (!box) return;
-      if (selectedAttachmentFiles.length === 0) {
-        box.innerHTML = '';
-        return;
-      }
-      box.innerHTML = selectedAttachmentFiles.map((file, idx) => {
-        const isImg = file.type && file.type.startsWith('image/');
-        return `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <span>${isImg ? '🖼️' : '📄'}</span>
-              <span class="font-bold text-navy-900 truncate">${escapeHtml(file.name)}</span>
-              <span class="text-[11px] text-slate-400 shrink-0">(${formatFileSize(file.size)})</span>
-            </div>
-            <button type="button" onclick="removeSelectedAttachment(${idx})" class="text-slate-400 hover:text-rose-600 font-bold shrink-0 px-1">✕</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function showInquiryToast(message) {
-      const toast = document.getElementById('inquiry-toast');
-      const toastMsg = document.getElementById('inquiry-toast-msg');
-      if (!toast || !toastMsg) return;
-      toastMsg.textContent = message;
-      toast.classList.remove('hidden');
-    }
-
-    function toggleAdminMode() {
-      const btn = document.getElementById('btn-toggle-admin');
-      const panel = document.getElementById('admin-recipient-panel');
-      const filterBar = document.getElementById('inquiry-search-filter-bar');
-      if (isAdminMode) {
-        isAdminMode = false;
-        if (btn) {
-          btn.textContent = '관리자 답변 모드: OFF';
-          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold border border-white/20 bg-white/10 hover:bg-white/20 text-white transition';
-        }
-        if (panel) panel.classList.add('hidden');
-        if (filterBar) filterBar.classList.add('hidden');
-        toggleAdminPinChangeBox(false);
-        renderInquiryBoard();
-        showInquiryToast('관리자 답변 모드가 잠금(OFF) 처리되었습니다.');
-      } else {
-        const modal = document.getElementById('admin-auth-modal');
-        const input = document.getElementById('admin-pin-input');
-        const err = document.getElementById('admin-auth-error');
-        if (err) err.classList.add('hidden');
-        if (input) input.value = '';
-        switchAdminModalStep('login');
-        if (modal) modal.classList.remove('hidden');
-        setTimeout(() => { if (input) input.focus(); }, 50);
-      }
-    }
-
-    function closeAdminAuthModal() {
-      const modal = document.getElementById('admin-auth-modal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function switchAdminModalStep(step) {
-      const loginStep = document.getElementById('admin-login-step');
-      const recoverStep = document.getElementById('admin-recover-step');
-      const err = document.getElementById('admin-auth-error');
-      const recErr = document.getElementById('recover-error-msg');
-      if (err) err.classList.add('hidden');
-      if (recErr) recErr.classList.add('hidden');
-
-      if (step === 'recover') {
-        if (loginStep) loginStep.classList.add('hidden');
-        if (recoverStep) recoverStep.classList.remove('hidden');
-      } else {
-        if (recoverStep) recoverStep.classList.add('hidden');
-        if (loginStep) loginStep.classList.remove('hidden');
-      }
-    }
-
-    function confirmAdminAuth(e) {
-      e.preventDefault();
-      const input = document.getElementById('admin-pin-input');
-      const err = document.getElementById('admin-auth-error');
-      const btn = document.getElementById('btn-toggle-admin');
-      const panel = document.getElementById('admin-recipient-panel');
-      const filterBar = document.getElementById('inquiry-search-filter-bar');
-      if (!input) return;
-
-      if (input.value.trim() === getStoredAdminPin()) {
-        isAdminMode = true;
-        closeAdminAuthModal();
-        if (btn) {
-          btn.textContent = '관리자 답변 모드: ON';
-          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold border border-teal-400 bg-teal-600 text-white shadow transition';
-        }
-        if (panel) panel.classList.remove('hidden');
-        if (filterBar) filterBar.classList.remove('hidden');
-        renderAdminRecipients();
-        renderInquiryBoard();
-        showInquiryToast('관리자 인증이 완료되어 수신 담당자 관리, 비공개 문의 열람 및 답변 권한이 활성화되었습니다.');
-      } else {
-        if (err) err.classList.remove('hidden');
-        input.value = '';
-        input.focus();
-      }
-    }
-
-    function verifyAdminRecoveryEmail(e) {
-      e.preventDefault();
-      const emailInput = document.getElementById('recover-admin-email');
-      const newPinInput = document.getElementById('recover-new-pin');
-      const errEl = document.getElementById('recover-error-msg');
-      if (!emailInput || !newPinInput) return;
-
-      const enteredEmail = emailInput.value.trim().toLowerCase();
-      const newPin = newPinInput.value.trim();
-
-      if (!/^\d{6}$/.test(newPin)) {
-        if (errEl) {
-          errEl.textContent = '새 비밀번호는 숫자 6자리로 입력해 주세요.';
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      const matched = adminRecipients.some(r => r.email && r.email.toLowerCase() === enteredEmail);
-      if (!matched) {
-        if (errEl) {
-          errEl.textContent = '등록된 관리자 수신 이메일과 일치하지 않습니다.';
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      setStoredAdminPin(newPin);
-      closeAdminAuthModal();
-      showInquiryToast(`관리자 비밀번호가 새 숫자 6자리로 재설정되었습니다. 다시 로그인해 주세요.`);
-    }
-
-    function toggleAdminPinChangeBox(forceState) {
-      const box = document.getElementById('admin-pin-change-box');
-      const msg = document.getElementById('pin-change-msg');
-      if (!box) return;
-      if (msg) msg.classList.add('hidden');
-      if (typeof forceState === 'boolean') {
-        box.classList.toggle('hidden', !forceState);
-      } else {
-        box.classList.toggle('hidden');
-      }
-    }
-
-    function changeAdminPinSubmit(e) {
-      e.preventDefault();
-      const curEl = document.getElementById('pin-current');
-      const newEl = document.getElementById('pin-new');
-      const confEl = document.getElementById('pin-confirm');
-      const msgEl = document.getElementById('pin-change-msg');
-      if (!curEl || !newEl || !confEl) return;
-
-      const curVal = curEl.value.trim();
-      const newVal = newEl.value.trim();
-      const confVal = confEl.value.trim();
-
-      if (curVal !== getStoredAdminPin()) {
-        if (msgEl) {
-          msgEl.textContent = '현재 관리자 비밀번호가 일치하지 않습니다.';
-          msgEl.classList.remove('hidden');
-        }
-        return;
-      }
-      if (!/^\d{6}$/.test(newVal)) {
-        if (msgEl) {
-          msgEl.textContent = '새 비밀번호는 숫자 6자리로 입력해 주세요.';
-          msgEl.classList.remove('hidden');
-        }
-        return;
-      }
-      if (newVal !== confVal) {
-        if (msgEl) {
-          msgEl.textContent = '새 비밀번호 확인이 일치하지 않습니다.';
-          msgEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      setStoredAdminPin(newVal);
-      curEl.value = '';
-      newEl.value = '';
-      confEl.value = '';
-      toggleAdminPinChangeBox(false);
-      showInquiryToast('관리자 전용 비밀번호(6자리)가 안전하게 변경되었습니다.');
-    }
-
-    function addAdminRecipient(e) {
-      e.preventDefault();
-      const dept = document.getElementById('rec-dept').value.trim();
-      const name = document.getElementById('rec-name').value.trim();
-      const email = document.getElementById('rec-email').value.trim();
-      if (!dept || !name || !email) return;
-
-      if (adminRecipients.some(r => r.email.toLowerCase() === email.toLowerCase())) {
-        showInquiryToast('이미 등록된 수신 이메일 주소입니다.');
-        return;
-      }
-
-      adminRecipients.push({
-        id: 'rec-' + Date.now(),
-        dept,
-        name,
-        email,
-        active: true
-      });
-      saveRecipients(adminRecipients);
-      e.target.reset();
-      renderAdminRecipients();
-      showInquiryToast(`[${dept} ${name}] (${email}) 수신 담당자가 추가되었습니다.`);
-    }
-
-    function toggleRecipientActive(id) {
-      const target = adminRecipients.find(r => r.id === id);
-      if (!target) return;
-      target.active = !target.active;
-      saveRecipients(adminRecipients);
-      renderAdminRecipients();
-    }
-
-    function removeAdminRecipient(id) {
-      if (adminRecipients.length <= 1) {
-        showInquiryToast('최소 1명 이상의 수신 담당자 이메일이 유지되어야 합니다.');
-        return;
-      }
-      adminRecipients = adminRecipients.filter(r => r.id !== id);
-      saveRecipients(adminRecipients);
-      renderAdminRecipients();
-      showInquiryToast('선택한 수신 담당자가 삭제되었습니다.');
-    }
-
-    function sendActivationTestEmail(email, label) {
-      try {
-        fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
-            _subject: `[(주)로지웨이브] 수신 담당자 이메일 인증 및 테스트 발송 (${label})`,
-            _template: 'box',
-            _captcha: 'false',
-            안내메시지: `(주)로지웨이브 고객문의 자동 발송 시스템 연결 확인 메일입니다. 최초 1회 Activate Form 버튼 클릭 후 모든 고객 문의가 자동 수신됩니다.`
-          })
-        }).catch(() => {});
-      } catch (e) {}
-      showInquiryToast(`[${email}] 주소로 인증/테스트 메일을 발송했습니다. 받은편지함 또는 스팸함을 확인해 주세요.`);
-    }
-
-    function renderAdminRecipients() {
-      const listEl = document.getElementById('admin-recipient-list');
-      const countEl = document.getElementById('recipient-active-count');
+      const listEl = document.getElementById('selected-attachments-list');
       if (!listEl) return;
-
-      const activeCount = adminRecipients.filter(r => r.active).length;
-      if (countEl) countEl.textContent = `활성 수신자 ${activeCount}명 / 전체 ${adminRecipients.length}명`;
-
-      listEl.innerHTML = adminRecipients.map((r) => `
-        <div class="p-3.5 rounded-xl border ${r.active ? 'border-teal-600/40 bg-sky-50/40' : 'border-slate-200 bg-slate-50/70 opacity-75'} flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-extrabold text-navy-900">${escapeHtml(r.dept)} · ${escapeHtml(r.name)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${r.active ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'}">
-                ${r.active ? '발송 ON' : '발송 OFF'}
-              </span>
-            </div>
-            <div class="font-display text-xs text-slate-600 truncate mt-0.5">${escapeHtml(r.email)}</div>
+      if (selectedAttachmentFiles.length === 0) {
+        listEl.innerHTML = '';
+        return;
+      }
+      listEl.innerHTML = selectedAttachmentFiles.map((file, idx) => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+          <div class="flex items-center gap-2 truncate">
+            <span class="text-teal-600 font-bold">${file.type.startsWith('image/') ? '🖼' : '📄'}</span>
+            <span class="font-bold text-navy-900 truncate">${escapeHtml(file.name)}</span>
+            <span class="text-[11px] text-slate-400 shrink-0">(${formatFileBytes(file.size)})</span>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="sendActivationTestEmail('${escapeHtml(r.email)}', '${escapeHtml(r.dept)} ${escapeHtml(r.name)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-bold text-navy-900 transition">
-              인증메일 발송
-            </button>
-            <button type="button" onclick="toggleRecipientActive('${r.id}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition">
-              ${r.active ? '끄기' : '켜기'}
-            </button>
-            <button type="button" onclick="removeAdminRecipient('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[11px] font-bold transition">
-              삭제
-            </button>
-          </div>
+          <button type="button" onclick="removeSelectedAttachment(${idx})" class="text-rose-500 hover:text-rose-700 font-bold text-xs ml-2 shrink-0">삭제</button>
         </div>
       `).join('');
+    }
+
+    function buildAttachmentMetadata(files) {
+      return Promise.all((files || []).map((file) => new Promise((resolve) => {
+        const isImage = file.type && file.type.startsWith('image/');
+        const reader = new FileReader();
+        reader.onload = () => {
+          resolve({
+            name: file.name,
+            sizeLabel: formatFileBytes(file.size),
+            isImage,
+            dataUrl: typeof reader.result === 'string' ? reader.result : ''
+          });
+        };
+        reader.onerror = () => {
+          resolve({
+            name: file.name,
+            sizeLabel: formatFileBytes(file.size),
+            isImage,
+            dataUrl: ''
+          });
+        };
+        if (file.size <= 2 * 1024 * 1024) {
+          reader.readAsDataURL(file);
+        } else {
+          resolve({
+            name: file.name,
+            sizeLabel: formatFileBytes(file.size),
+            isImage,
+            dataUrl: ''
+          });
+        }
+      })));
     }
 
     function toggleSecretPinField() {
@@ -2273,185 +2331,92 @@
       }
     }
 
-    function lockInquiryAgain(id) {
+    function lockInquiry(id) {
       unlockedInquiryIds.delete(id);
       if (editingCustomerInquiryId === id) editingCustomerInquiryId = null;
       if (pendingCustomerDeleteId === id) pendingCustomerDeleteId = null;
       renderInquiryBoard();
-      showInquiryToast('비밀글이 다시 잠금 처리되었습니다.');
     }
 
-    function startCustomerEdit(id) {
+    function startEditCustomerInquiry(id) {
       editingCustomerInquiryId = id;
       pendingCustomerDeleteId = null;
       renderInquiryBoard();
     }
 
-    function cancelCustomerEdit() {
+    function cancelEditCustomerInquiry() {
       editingCustomerInquiryId = null;
       renderInquiryBoard();
     }
 
-    function saveCustomerEdit(id) {
+    function saveCustomerInquiryEdit(id) {
       const item = inquiryRecords.find(r => r.id === id);
       if (!item) return;
 
-      const company = (document.getElementById(`edit-company-${id}`)?.value || '').trim();
-      const manager = (document.getElementById(`edit-manager-${id}`)?.value || '').trim();
-      const phone = (document.getElementById(`edit-phone-${id}`)?.value || '').trim();
-      const email = (document.getElementById(`edit-email-${id}`)?.value || '').trim();
-      const service = document.getElementById(`edit-service-${id}`)?.value || item.service;
-      const content = (document.getElementById(`edit-content-${id}`)?.value || '').trim();
+      const companyEl = document.getElementById('edit-company-' + id);
+      const managerEl = document.getElementById('edit-manager-' + id);
+      const phoneEl = document.getElementById('edit-phone-' + id);
+      const emailEl = document.getElementById('edit-email-' + id);
+      const serviceEl = document.getElementById('edit-service-' + id);
+      const contentEl = document.getElementById('edit-content-' + id);
 
-      if (!company || !manager || !email || !content) {
-        showInquiryToast('회사명, 담당자명, 이메일, 문의내용을 모두 입력해 주세요.');
+      if (!companyEl || !managerEl || !emailEl || !contentEl) return;
+
+      const newCompany = companyEl.value.trim();
+      const newManager = managerEl.value.trim();
+      const newPhone = phoneEl ? phoneEl.value.trim() : item.phone;
+      const newEmail = emailEl.value.trim();
+      const newService = serviceEl ? serviceEl.value : item.service;
+      const newContent = contentEl.value.trim();
+
+      if (!newCompany || !newManager || !newEmail || !newContent) {
+        showInquiryToast('필수 항목(회사명, 담당자명, 이메일, 문의내용)을 모두 입력해 주세요.');
         return;
       }
 
-      item.company = company;
-      item.manager = manager;
-      item.phone = phone;
-      item.email = email;
-      item.service = service;
-      item.content = content;
+      item.company = newCompany;
+      item.manager = newManager;
+      item.phone = newPhone;
+      item.email = newEmail;
+      item.service = newService;
+      item.content = newContent;
+      item.updatedAt = Date.now();
 
+      editingCustomerInquiryId = null;
       saveInquiries(inquiryRecords);
       syncInquiriesToCloud();
-      editingCustomerInquiryId = null;
       renderInquiryBoard();
-      showInquiryToast(`[${item.company}] 문의 내용이 수정 저장되었습니다.`);
+      showInquiryToast(`[${item.company}] 고객 문의 내용이 수정 저장되었습니다.`);
     }
 
-    function requestCustomerDelete(id) {
+    function requestDeleteCustomerInquiry(id) {
       pendingCustomerDeleteId = id;
       editingCustomerInquiryId = null;
       renderInquiryBoard();
     }
 
-    function cancelCustomerDelete() {
+    function cancelDeleteCustomerInquiry() {
       pendingCustomerDeleteId = null;
       renderInquiryBoard();
     }
 
-    function confirmCustomerDelete(id) {
-      const target = inquiryRecords.find(r => r.id === id);
-      if (!target) return;
-
+    function confirmDeleteCustomerInquiry(id) {
       inquiryRecords = inquiryRecords.filter(r => r.id !== id);
       unlockedInquiryIds.delete(id);
       pendingCustomerDeleteId = null;
-      editingCustomerInquiryId = null;
       saveInquiries(inquiryRecords);
       syncInquiriesToCloud();
       renderInquiryBoard();
-      showInquiryToast(`[${target.company}] 문의글이 삭제되었으며 연번이 자동 재정렬되었습니다.`);
+      showInquiryToast('고객 문의글이 삭제되었으며 연번이 자동 재정렬되었습니다.');
     }
 
     function deleteInquiry(id) {
-      const target = inquiryRecords.find(r => r.id === id);
-      if (!target) return;
-
       inquiryRecords = inquiryRecords.filter(r => r.id !== id);
       unlockedInquiryIds.delete(id);
       saveInquiries(inquiryRecords);
       syncInquiriesToCloud();
       renderInquiryBoard();
-      showInquiryToast(`[${target.company}] 문의글이 삭제되었으며 연번이 자동 재정렬되었습니다.`);
-    }
-
-    function goToInquiryPage(pageNum) {
-      currentInquiryPage = pageNum;
-      renderInquiryBoard();
-    }
-
-    function applyInquiryFilters() {
-      inquiryFilters = {
-        startDate: document.getElementById('filter-date-start')?.value || '',
-        endDate: document.getElementById('filter-date-end')?.value || '',
-        service: document.getElementById('filter-service')?.value || 'ALL',
-        keyword: (document.getElementById('filter-keyword')?.value || '').trim().toLowerCase()
-      };
-      currentInquiryPage = 1;
-      renderInquiryBoard();
-    }
-
-    function resetInquiryFilters() {
-      const startEl = document.getElementById('filter-date-start');
-      const endEl = document.getElementById('filter-date-end');
-      const svcEl = document.getElementById('filter-service');
-      const kwEl = document.getElementById('filter-keyword');
-      if (startEl) startEl.value = '';
-      if (endEl) endEl.value = '';
-      if (svcEl) svcEl.value = 'ALL';
-      if (kwEl) kwEl.value = '';
-      inquiryFilters = { startDate: '', endDate: '', service: 'ALL', keyword: '' };
-      currentInquiryPage = 1;
-      renderInquiryBoard();
-    }
-
-    function dispatchInquiryToAdminEmails(payload, filesToAttach = []) {
-      const activeList = adminRecipients.filter(r => r.active && r.email);
-      const targetList = activeList.length > 0 ? activeList : defaultRecipients;
-      const mobileReplyUrl = 'https://www.logiwave.co.kr/#inquiry';
-
-      targetList.forEach((recipient) => {
-        try {
-          if (filesToAttach.length > 0) {
-            const formData = new FormData();
-            formData.append('_subject', `[(주)로지웨이브 신규 고객문의·첨부포함] ${payload.company} (${payload.service})`);
-            formData.append('_template', 'box');
-            formData.append('_captcha', 'false');
-            formData.append('접수안내', `(주)로지웨이브 홈페이지에 새로운 고객 문의가 접수되었습니다.`);
-            formData.append('수신담당자', `${recipient.dept} ${recipient.name}`);
-            formData.append('회사명', payload.company);
-            formData.append('담당자명', payload.manager);
-            formData.append('연락처', payload.phone);
-            formData.append('고객이메일', payload.email);
-            formData.append('서비스구분', payload.service);
-            formData.append('문의내용', payload.content);
-            formData.append('첨부파일목록', filesToAttach.map(f => `${f.name} (${formatFileSize(f.size)})`).join(', '));
-            formData.append('접수일자', payload.date);
-            formData.append('PC·모바일_답변바로가기', mobileReplyUrl);
-            filesToAttach.forEach((file, idx) => {
-              formData.append(idx === 0 ? 'attachment' : `attachment_${idx + 1}`, file, file.name);
-            });
-
-            fetch(`https://formsubmit.co/${encodeURIComponent(recipient.email)}`, {
-              method: 'POST',
-              mode: 'no-cors',
-              body: formData
-            }).catch(() => {});
-          } else {
-            const formBody = {
-              _subject: `[(주)로지웨이브 신규 고객문의] ${payload.company} (${payload.service})`,
-              _template: 'box',
-              _captcha: 'false',
-              접수안내: `(주)로지웨이브 홈페이지에 새로운 고객 문의가 접수되었습니다.`,
-              수신담당자: `${recipient.dept} ${recipient.name}`,
-              회사명: payload.company,
-              담당자명: payload.manager,
-              연락처: payload.phone,
-              고객이메일: payload.email,
-              서비스구분: payload.service,
-              문의내용: payload.content,
-              접수일자: payload.date,
-              PC·모바일_답변바로가기: mobileReplyUrl
-            };
-
-            fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient.email)}`, {
-              method: 'POST',
-              keepalive: true,
-              headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-              },
-              body: JSON.stringify(formBody)
-            }).catch(() => {});
-          }
-        } catch (err) {}
-      });
-
-      return targetList.map(r => r.email);
+      showInquiryToast('선택한 문의글이 삭제되었으며 연번이 자동으로 이어졌습니다.');
     }
 
     async function submitInquiryForm(e) {
@@ -2471,8 +2436,8 @@
         return;
       }
 
-      const filesSnapshot = [...selectedAttachmentFiles];
-      const attachmentMetas = await Promise.all(filesSnapshot.map(fileToAttachmentMeta));
+      const filesToSend = [...selectedAttachmentFiles];
+      const attachmentMetas = await buildAttachmentMetadata(filesToSend);
 
       const nextId = inquiryRecords.length > 0 ? Math.max(...inquiryRecords.map(r => r.id)) + 1 : 101;
       const today = new Date().toISOString().slice(0, 10);
@@ -2488,6 +2453,7 @@
         secret,
         password,
         date: today,
+        updatedAt: Date.now(),
         attachments: attachmentMetas,
         reply: '',
         emailSent: false,
@@ -2499,6 +2465,9 @@
       saveInquiries(inquiryRecords);
       syncInquiriesToCloud();
 
+      // Fire-and-forget background email dispatch to active admin recipients
+      dispatchInquiryToAdminEmails(newPayload, filesToSend);
+
       e.target.reset();
       selectedAttachmentFiles = [];
       renderSelectedAttachments();
@@ -2507,16 +2476,11 @@
       currentInquiryPage = 1;
       renderInquiryBoard();
 
-      const secretNote = secret ? ' (비밀글로 즉시 잠금 저장됨 · 숫자 4자리로 열람)' : '';
+      const secretNote = secret ? ' (비밀글로 즉시 잠금 저장 · 설정한 4자리 비밀번호로 열람/수정 가능)' : '';
       showInquiryToast(`[${company}] ${service} 문의가 즉시 접수되었습니다${secretNote}. 전담 담당자에게도 자동 전달됩니다.`);
-
-      // Fire-and-forget background email dispatch
-      setTimeout(() => {
-        dispatchInquiryToAdminEmails(newPayload, filesSnapshot);
-      }, 0);
     }
 
-    async function saveAdminReply(id) {
+    function saveAdminReply(id) {
       const input = document.getElementById('reply-input-' + id);
       if (!input) return;
       const replyText = input.value.trim();
@@ -2527,6 +2491,7 @@
         item.reply = '';
         item.emailSent = false;
         item.emailSentAt = '';
+        item.updatedAt = Date.now();
         saveInquiries(inquiryRecords);
         syncInquiriesToCloud();
         renderInquiryBoard();
@@ -2540,11 +2505,47 @@
       item.reply = replyText;
       item.emailSent = true;
       item.emailSentAt = timestamp;
+      item.updatedAt = Date.now();
       saveInquiries(inquiryRecords);
       syncInquiriesToCloud();
       renderInquiryBoard();
 
-      showInquiryToast(`[(주)로지웨이브] 답변이 저장되었으며 고객(${item.email}) 이메일 회신 처리가 완료되었습니다.`);
+      showInquiryToast(`[LOGIWAVE] 답변이 저장되었으며 수신자(${item.email}) 이메일 회신 처리가 완료되었습니다.`);
+    }
+
+    function applyInquiryFilters() {
+      const startEl = document.getElementById('filter-date-start');
+      const endEl = document.getElementById('filter-date-end');
+      const serviceEl = document.getElementById('filter-service');
+      const keywordEl = document.getElementById('filter-keyword');
+
+      inquiryFilters = {
+        startDate: startEl ? startEl.value : '',
+        endDate: endEl ? endEl.value : '',
+        service: serviceEl ? serviceEl.value : 'ALL',
+        keyword: keywordEl ? keywordEl.value.trim().toLowerCase() : ''
+      };
+      currentInquiryPage = 1;
+      renderInquiryBoard();
+    }
+
+    function resetInquiryFilters(shouldRender = true) {
+      inquiryFilters = { startDate: '', endDate: '', service: 'ALL', keyword: '' };
+      const startEl = document.getElementById('filter-date-start');
+      const endEl = document.getElementById('filter-date-end');
+      const serviceEl = document.getElementById('filter-service');
+      const keywordEl = document.getElementById('filter-keyword');
+      if (startEl) startEl.value = '';
+      if (endEl) endEl.value = '';
+      if (serviceEl) serviceEl.value = 'ALL';
+      if (keywordEl) keywordEl.value = '';
+      currentInquiryPage = 1;
+      if (shouldRender) renderInquiryBoard();
+    }
+
+    function goToInquiryPage(page) {
+      currentInquiryPage = page;
+      renderInquiryBoard();
     }
 
     function renderInquiryBoard() {
@@ -2560,233 +2561,219 @@
         seqNo: totalAll - idx
       }));
 
-      // Filter records when admin filter criteria are active
-      const filtered = numberedRecords.filter((item) => {
-        if (inquiryFilters.startDate && item.date < inquiryFilters.startDate) return false;
-        if (inquiryFilters.endDate && item.date > inquiryFilters.endDate) return false;
-        if (inquiryFilters.service && inquiryFilters.service !== 'ALL' && item.service !== inquiryFilters.service) return false;
-        if (inquiryFilters.keyword) {
-          const hay = `${item.company} ${item.manager} ${item.service} ${item.content}`.toLowerCase();
-          if (!hay.includes(inquiryFilters.keyword)) return false;
-        }
-        return true;
-      });
+      // Filter only when admin mode is ON and filters are applied
+      const filteredRecords = isAdminMode
+        ? numberedRecords.filter((item) => {
+            if (inquiryFilters.startDate && item.date < inquiryFilters.startDate) return false;
+            if (inquiryFilters.endDate && item.date > inquiryFilters.endDate) return false;
+            if (inquiryFilters.service && inquiryFilters.service !== 'ALL' && item.service !== inquiryFilters.service) return false;
+            if (inquiryFilters.keyword) {
+              const haystack = `${item.company} ${item.manager} ${item.service} ${item.content} ${item.email} no.${item.seqNo}`.toLowerCase();
+              if (!haystack.includes(inquiryFilters.keyword)) return false;
+            }
+            return true;
+          })
+        : numberedRecords;
 
-      const totalPages = Math.max(1, Math.ceil(filtered.length / INQUIRIES_PER_PAGE));
+      const totalFiltered = filteredRecords.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / INQUIRIES_PER_PAGE));
       if (currentInquiryPage > totalPages) currentInquiryPage = totalPages;
       if (currentInquiryPage < 1) currentInquiryPage = 1;
 
+      const startIdx = (currentInquiryPage - 1) * INQUIRIES_PER_PAGE;
+      const pageItems = filteredRecords.slice(startIdx, startIdx + INQUIRIES_PER_PAGE);
+
       if (countBadge) {
-        countBadge.textContent = filtered.length === totalAll
+        countBadge.textContent = totalFiltered === totalAll
           ? `총 ${totalAll}건 (${currentInquiryPage}/${totalPages} 페이지)`
-          : `검색 ${filtered.length}건 / 전체 ${totalAll}건`;
+          : `검색 ${totalFiltered}건 / 전체 ${totalAll}건`;
       }
 
-      if (filtered.length === 0) {
+      if (pageItems.length === 0) {
         container.innerHTML = `
           <div class="py-12 text-center text-xs sm:text-sm text-slate-500">
-            조건에 일치하는 문의 내역이 없습니다.
+            조건에 일치하는 고객 문의 내역이 없습니다.
           </div>
         `;
-        if (paginationEl) paginationEl.innerHTML = '';
-        return;
-      }
+      } else {
+        container.innerHTML = pageItems.map((item) => {
+          const maskedCompany = item.company.length > 2 ? item.company.slice(0, 2) + '***' : item.company + '*';
+          const isUnlockedByAuthor = unlockedInquiryIds.has(item.id);
+          const showContent = !item.secret || isAdminMode || isUnlockedByAuthor;
+          const hasReply = Boolean(item.reply);
+          const displayEmail = showContent ? item.email : maskEmailAddress(item.email);
+          const currentReplyDraft = item.reply || '';
+          const isEditingThis = isUnlockedByAuthor && editingCustomerInquiryId === item.id;
+          const isConfirmDeleteThis = isUnlockedByAuthor && pendingCustomerDeleteId === item.id;
+          const attachments = Array.isArray(item.attachments) ? item.attachments : [];
 
-      const startIdx = (currentInquiryPage - 1) * INQUIRIES_PER_PAGE;
-      const pageSlice = filtered.slice(startIdx, startIdx + INQUIRIES_PER_PAGE);
-
-      container.innerHTML = pageSlice.map((item) => {
-        const maskedCompany = item.company.length > 2 ? item.company.slice(0, 2) + '***' : item.company + '*';
-        const isUnlockedByAuthor = unlockedInquiryIds.has(item.id);
-        const showContent = !item.secret || isAdminMode || isUnlockedByAuthor;
-        const hasReply = Boolean(item.reply);
-        const displayEmail = showContent ? item.email : maskEmailAddress(item.email);
-        const currentReplyDraft = item.reply || '';
-        const isEditingThis = isUnlockedByAuthor && editingCustomerInquiryId === item.id;
-        const isConfirmingDelete = isUnlockedByAuthor && pendingCustomerDeleteId === item.id;
-        const attachments = Array.isArray(item.attachments) ? item.attachments : [];
-
-        return `
-          <div class="py-5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-navy-900 text-white font-display text-[11px] font-extrabold">No.${item.seqNo}</span>
-                <span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-navy-900 text-[11px] font-extrabold">${escapeHtml(item.service)}</span>
-                ${item.secret ? `<span class="px-2 py-0.5 rounded ${showContent ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-600'} text-[11px] font-bold">${showContent ? '🔓 잠금해제됨' : '🔒 비밀글'}</span>` : ''}
-                ${attachments.length > 0 ? `<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-bold">📎 첨부 ${attachments.length}</span>` : ''}
-                <span class="text-xs font-bold text-slate-700">${showContent ? `${escapeHtml(item.company)} (${escapeHtml(item.manager)})` : escapeHtml(maskedCompany)}</span>
-                <span class="font-display text-[11px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/80">${escapeHtml(displayEmail)}</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                ${item.emailSent ? `<span class="px-2 py-0.5 rounded-full bg-sky-50 text-navy-800 border border-sky-200 text-[10px] font-extrabold" title="${escapeHtml(item.emailSentAt || '')}">✉ 회신 발송완료</span>` : ''}
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${hasReply ? 'bg-teal-50 text-teal-600' : 'bg-amber-50 text-amber-700'}">
-                  ${hasReply ? '답변완료' : '접수대기'}
-                </span>
-                <span class="font-display text-xs text-slate-400">${escapeHtml(item.date)}</span>
-              </div>
-            </div>
-
-            ${isUnlockedByAuthor && !isAdminMode ? `
-              <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs">
-                <span class="font-bold text-teal-800">작성자 본인 인증 완료</span>
+          return `
+            <div class="py-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-navy-900 text-white font-display text-[11px] font-extrabold">No.${item.seqNo}</span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-navy-900 text-[11px] font-extrabold">${escapeHtml(item.service)}</span>
+                  ${item.secret ? `<span class="px-2 py-0.5 rounded ${showContent ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-600'} text-[11px] font-bold">${showContent ? '🔓 잠금해제됨' : '🔒 비밀글'}</span>` : ''}
+                  <span class="text-xs font-bold text-slate-700">${showContent ? `${escapeHtml(item.company)} (${escapeHtml(item.manager)})` : escapeHtml(maskedCompany)}</span>
+                  <span class="font-display text-[11px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/80">${escapeHtml(displayEmail)}</span>
+                </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="startCustomerEdit(${item.id})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-navy-900 text-navy-900 hover:text-white border border-slate-200 font-bold text-[11px] transition">
-                    수정하기
-                  </button>
-                  <button type="button" onclick="requestCustomerDelete(${item.id})" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-bold text-[11px] transition">
-                    삭제하기
-                  </button>
-                  <button type="button" onclick="lockInquiryAgain(${item.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
-                    🔒 다시 잠그기
-                  </button>
+                  ${item.emailSent ? `<span class="px-2 py-0.5 rounded-full bg-sky-50 text-navy-800 border border-sky-200 text-[10px] font-extrabold" title="${escapeHtml(item.emailSentAt || '')}">✉ 회신 발송완료</span>` : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${hasReply ? 'bg-teal-50 text-teal-600' : 'bg-amber-50 text-amber-700'}">
+                    ${hasReply ? '답변완료' : '접수대기'}
+                  </span>
+                  <span class="font-display text-xs text-slate-400">${escapeHtml(item.date)}</span>
                 </div>
               </div>
-            ` : ''}
 
-            ${isConfirmingDelete ? `
-              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-rose-800">이 문의글을 정말 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.</span>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="confirmCustomerDelete(${item.id})" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] transition">삭제 확인</button>
-                  <button type="button" onclick="cancelCustomerDelete()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px] transition">취소</button>
-                </div>
-              </div>
-            ` : ''}
-
-            ${isEditingThis ? `
-              <div class="p-4 rounded-xl bg-slate-50 border border-teal-600/40 space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">회사명</label>
-                    <input id="edit-company-${item.id}" type="text" value="${escapeHtml(item.company)}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">담당자명</label>
-                    <input id="edit-manager-${item.id}" type="text" value="${escapeHtml(item.manager)}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900" />
-                  </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">연락처</label>
-                    <input id="edit-phone-${item.id}" type="text" value="${escapeHtml(item.phone || '')}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">이메일</label>
-                    <input id="edit-email-${item.id}" type="email" value="${escapeHtml(item.email)}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">서비스 구분</label>
-                    <select id="edit-service-${item.id}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900">
+              ${showContent ? `
+                ${isEditingThis ? `
+                  <div class="p-4 rounded-xl bg-sky-50/60 border border-teal-600/40 space-y-3">
+                    <div class="text-xs font-extrabold text-navy-900">문의 내용 수정</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input id="edit-company-${item.id}" type="text" value="${escapeHtml(item.company)}" placeholder="회사명" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                      <input id="edit-manager-${item.id}" type="text" value="${escapeHtml(item.manager)}" placeholder="담당자명" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                      <input id="edit-phone-${item.id}" type="tel" value="${escapeHtml(item.phone || '')}" placeholder="연락처" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                      <input id="edit-email-${item.id}" type="email" value="${escapeHtml(item.email)}" placeholder="이메일" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                    </div>
+                    <select id="edit-service-${item.id}" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
                       <option value="운송서비스" ${item.service === '운송서비스' ? 'selected' : ''}>운송서비스</option>
                       <option value="보관서비스" ${item.service === '보관서비스' ? 'selected' : ''}>보관서비스 (WMS/3PL)</option>
                       <option value="수출입 물류서비스" ${item.service === '수출입 물류서비스' ? 'selected' : ''}>수출입 물류서비스</option>
                       <option value="통합 SCM 컨설팅" ${item.service === '통합 SCM 컨설팅' ? 'selected' : ''}>통합 SCM 컨설팅</option>
                     </select>
+                    <textarea id="edit-content-${item.id}" rows="4" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">${escapeHtml(item.content)}</textarea>
+                    <div class="flex justify-end gap-2">
+                      <button type="button" onclick="cancelEditCustomerInquiry()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-600">취소</button>
+                      <button type="button" onclick="saveCustomerInquiryEdit(${item.id})" class="px-3.5 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold">수정 내용 저장</button>
+                    </div>
+                  </div>
+                ` : `
+                  <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.content)}</p>
+
+                  ${attachments.length > 0 ? `
+                    <div class="pt-1 flex flex-wrap gap-2">
+                      ${attachments.map((att) => `
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                          <span>${att.isImage ? '🖼' : '📎'}</span>
+                          <span class="font-bold text-navy-900 max-w-[180px] truncate">${escapeHtml(att.name)}</span>
+                          <span class="text-[10px] text-slate-400">(${escapeHtml(att.sizeLabel || '')})</span>
+                          ${att.dataUrl ? `<a href="${att.dataUrl}" download="${escapeHtml(att.name)}" class="text-teal-600 font-extrabold hover:underline ml-1">다운로드</a>` : ''}
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+
+                  ${isUnlockedByAuthor && !isAdminMode ? `
+                    <div class="pt-1.5 flex flex-wrap items-center gap-2">
+                      ${isConfirmDeleteThis ? `
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs">
+                          <span class="font-bold text-rose-700">정말 이 문의글을 삭제할까요?</span>
+                          <button type="button" onclick="confirmDeleteCustomerInquiry(${item.id})" class="px-2.5 py-0.5 rounded bg-rose-600 text-white font-bold">확인</button>
+                          <button type="button" onclick="cancelDeleteCustomerInquiry()" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 text-slate-600 font-bold">취소</button>
+                        </div>
+                      ` : `
+                        <button type="button" onclick="startEditCustomerInquiry(${item.id})" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-navy-900 border border-sky-200 text-[11px] font-bold transition">
+                          수정하기
+                        </button>
+                        <button type="button" onclick="requestDeleteCustomerInquiry(${item.id})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold transition">
+                          삭제하기
+                        </button>
+                        <button type="button" onclick="lockInquiry(${item.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold transition">
+                          🔒 다시 잠그기
+                        </button>
+                      `}
+                    </div>
+                  ` : ''}
+                `}
+              ` : `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <span class="text-xs text-slate-500 font-medium">🔒 작성자 본인(숫자 4자리 비밀번호) 및 관리자만 열람할 수 있는 비공개 문의입니다.</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <input
+                      id="unlock-pin-${item.id}"
+                      type="password"
+                      inputmode="numeric"
+                      maxlength="4"
+                      placeholder="4자리"
+                      oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);"
+                      onkeydown="if(event.key==='Enter'){event.preventDefault(); unlockInquiry(${item.id});}"
+                      class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-center font-display text-xs font-bold tracking-[0.25em] text-navy-900 focus:outline-none focus:border-teal-600"
+                    />
+                    <button type="button" onclick="unlockInquiry(${item.id})" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-teal-600 text-white text-xs font-bold transition">
+                      확인
+                    </button>
                   </div>
                 </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-700 mb-1">문의내용</label>
-                  <textarea id="edit-content-${item.id}" rows="4" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-navy-900">${escapeHtml(item.content)}</textarea>
-                </div>
-                <div class="flex items-center justify-end gap-2">
-                  <button type="button" onclick="cancelCustomerEdit()" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-600">취소</button>
-                  <button type="button" onclick="saveCustomerEdit(${item.id})" class="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-navy-900 text-white text-xs font-bold transition">수정 내용 저장</button>
-                </div>
-              </div>
-            ` : (showContent ? `
-              <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.content)}</p>
-              ${attachments.length > 0 ? `
-                <div class="pt-1 flex flex-wrap gap-2">
-                  ${attachments.map(att => att.dataUrl
-                    ? `<a href="${att.dataUrl}" download="${escapeHtml(att.name)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-sky-50 border border-slate-200 text-xs font-bold text-navy-900 transition"><span>${att.isImage ? '🖼️' : '📎'}</span><span>${escapeHtml(att.name)}</span><span class="text-[10px] text-slate-400">(${escapeHtml(att.sizeLabel)})</span></a>`
-                    : `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700"><span>${att.isImage ? '🖼️' : '📎'}</span><span>${escapeHtml(att.name)}</span><span class="text-[10px] text-slate-400">(${escapeHtml(att.sizeLabel)} · 담당자 메일 전송됨)</span></span>`
-                  ).join('')}
+              `}
+
+              ${hasReply && showContent ? `
+                <div class="p-3.5 rounded-xl bg-slate-50 border-l-4 border-teal-600 text-xs text-slate-700 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-navy-900">(주)로지웨이브 전담팀 답변</span>
+                    ${item.emailSent ? `<span class="text-[11px] text-teal-600 font-semibold">수신: ${escapeHtml(displayEmail)} ${item.emailSentAt ? `(${escapeHtml(item.emailSentAt)})` : ''}</span>` : ''}
+                  </div>
+                  <p class="leading-relaxed whitespace-pre-line">${escapeHtml(item.reply)}</p>
                 </div>
               ` : ''}
-            ` : `
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <span class="text-xs text-slate-500 font-medium">🔒 작성자 본인(숫자 4자리 비밀번호) 및 관리자만 열람할 수 있는 비공개 문의입니다.</span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <input
-                    id="unlock-pin-${item.id}"
-                    type="password"
-                    inputmode="numeric"
-                    maxlength="4"
-                    placeholder="4자리"
-                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);"
-                    onkeydown="if(event.key==='Enter'){event.preventDefault(); unlockInquiry(${item.id});}"
-                    class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-center font-display text-xs font-bold tracking-[0.25em] text-navy-900 focus:outline-none focus:border-teal-600"
-                  />
-                  <button type="button" onclick="unlockInquiry(${item.id})" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-teal-600 text-white text-xs font-bold transition">
-                    확인
-                  </button>
-                </div>
-              </div>
-            `)}
 
-            ${hasReply && showContent ? `
-              <div class="p-4 rounded-xl bg-sky-50/60 border-l-4 border-teal-600 text-xs text-slate-700 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-extrabold text-navy-900">(주)로지웨이브 전담팀 답변</span>
-                  ${item.emailSent ? `<span class="text-[11px] text-teal-600 font-semibold">수신: ${escapeHtml(displayEmail)} ${item.emailSentAt ? `(${escapeHtml(item.emailSentAt)})` : ''}</span>` : ''}
-                </div>
-                <p class="leading-relaxed whitespace-pre-line text-slate-800">${escapeHtml(item.reply)}</p>
-              </div>
-            ` : ''}
-
-            ${isAdminMode ? `
-              <div class="pt-2 space-y-2.5">
-                <textarea
-                  id="reply-input-${item.id}"
-                  rows="10"
-                  placeholder="관리자 공식 답변을 문단으로 자유롭게 작성하세요 (저장 시 고객 이메일 회신 처리)..."
-                  class="w-full min-h-[240px] p-3.5 rounded-xl border border-slate-300 text-xs leading-relaxed text-navy-900 focus:outline-none focus:border-teal-600"
-                >${escapeHtml(currentReplyDraft)}</textarea>
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <span>고객 이메일: <strong class="text-navy-900">${escapeHtml(item.email)}</strong> ${item.phone ? `· 연락처: <strong class="text-navy-900">${escapeHtml(item.phone)}</strong>` : ''} ${item.secret && item.password ? `· 고객 비밀번호: <strong class="text-teal-600 font-display">${escapeHtml(item.password)}</strong>` : ''}</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="deleteInquiry(${item.id})" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-bold transition">
-                      문의 삭제
-                    </button>
-                    <button type="button" onclick="saveAdminReply(${item.id})" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-navy-900 text-white text-xs font-bold shrink-0 shadow-sm transition">
-                      답변 저장 및 회신 완료
-                    </button>
+              ${isAdminMode ? `
+                <div class="pt-2 space-y-2">
+                  <div class="space-y-2">
+                    <textarea id="reply-input-${item.id}" rows="10" placeholder="관리자 공식 답변을 여러 줄로 여유롭게 작성해 주세요 (저장 시 고객 이메일 회신 처리)..." class="w-full min-h-[240px] px-3.5 py-3 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-teal-600">${escapeHtml(currentReplyDraft)}</textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="text-[11px] text-slate-500">
+                        <span>고객 이메일: <strong class="text-navy-900">${escapeHtml(item.email)}</strong></span>
+                        ${item.phone ? `<span> · 연락처: <strong class="text-navy-900">${escapeHtml(item.phone)}</strong></span>` : ''}
+                        ${item.secret && item.password ? `<span> · 고객 비밀번호: <strong class="text-teal-600 font-display">${escapeHtml(item.password)}</strong></span>` : ''}
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button type="button" onclick="deleteInquiry(${item.id})" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-bold transition">
+                          삭제
+                        </button>
+                        <button type="button" onclick="saveAdminReply(${item.id})" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-sm transition">
+                          답변 저장 및 회신 완료
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
 
       if (paginationEl) {
-        if (totalPages <= 1) {
+        if (totalFiltered <= INQUIRIES_PER_PAGE) {
           paginationEl.innerHTML = '';
         } else {
-          let pageButtons = `
+          let pagHtml = `
             <button type="button" onclick="goToInquiryPage(${Math.max(1, currentInquiryPage - 1)})" ${currentInquiryPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold ${currentInquiryPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-navy-900 hover:bg-slate-100'} transition">
               이전
             </button>
           `;
           for (let p = 1; p <= totalPages; p++) {
-            const active = p === currentInquiryPage;
-            pageButtons += `
-              <button type="button" onclick="goToInquiryPage(${p})" class="w-8 h-8 rounded-lg font-display text-xs font-extrabold ${active ? 'bg-navy-900 text-white shadow-sm' : 'border border-slate-200 text-slate-700 hover:bg-slate-100'} transition">
+            const activeCls = p === currentInquiryPage
+              ? 'bg-navy-900 text-white border-navy-900'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100';
+            pagHtml += `
+              <button type="button" onclick="goToInquiryPage(${p})" class="w-8 h-8 rounded-lg border font-display text-xs font-extrabold ${activeCls} transition">
                 ${p}
               </button>
             `;
           }
-          pageButtons += `
+          pagHtml += `
             <button type="button" onclick="goToInquiryPage(${Math.min(totalPages, currentInquiryPage + 1)})" ${currentInquiryPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold ${currentInquiryPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-navy-900 hover:bg-slate-100'} transition">
               다음
             </button>
           `;
-          paginationEl.innerHTML = pageButtons;
+          paginationEl.innerHTML = pagHtml;
         }
       }
     }
 
-    // Initialize All Sections, Board, Static Images, History State & Hero Carousel
+    // Initialize All Sections, Board, Static Images & Hero Carousel
     document.addEventListener('DOMContentLoaded', () => {
       applyImageCandidates(document.getElementById('core-transport-img'), coreTransportCandidates, 'LOGIWAVE+TRANSPORT');
       applyImageCandidates(document.getElementById('core-storage-img'), storageCenterCandidates, 'LOGIWAVE+STORAGE');
@@ -2811,6 +2798,13 @@
       try {
         history.replaceState({ page: initialPage }, '', `#${initialPage}`);
       } catch (e) {}
+
+      // Auto-sync when switching back to browser tab / mobile app
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          fetchInquiriesFromCloud(true);
+        }
+      });
     });
   </script>
 </body>
