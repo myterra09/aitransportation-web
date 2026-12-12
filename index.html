@@ -733,86 +733,86 @@
         </div>
 
         <!-- HIDDEN ADMIN PANEL: ONLY VISIBLE AFTER ADMIN PIN AUTHENTICATION -->
-        <div id="admin-recipient-panel" class="hidden mb-8 bg-navy-950 text-white rounded-2xl border border-teal-500/40 p-6 sm:p-7 shadow-xl space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div id="admin-recipient-panel" class="hidden mb-8 bg-white text-navy-900 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 p-6 sm:p-7 shadow-enterprise space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
-              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-teal-600 text-white font-display text-[10px] font-extrabold tracking-wider uppercase">
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-teal-600 font-display text-[10px] font-extrabold tracking-wider uppercase">
                 ADMIN ONLY · RECIPIENT &amp; SECURITY SETTINGS
               </div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1.5">수신 담당자 이메일 및 관리자 보안 관리 (고객 화면 비노출)</h2>
-              <p class="text-xs text-slate-300 mt-0.5">고객이 문의를 등록하면 아래에서 <strong class="text-teal-400">발송 ON</strong>으로 설정된 모든 담당자 이메일로 문의 내용이 자동 전송됩니다.</p>
+              <h2 class="text-lg sm:text-xl font-extrabold text-navy-900 mt-1.5">수신 담당자 이메일 및 관리자 보안 관리 <span class="text-xs font-semibold text-slate-400">(고객 화면 비노출)</span></h2>
+              <p class="text-xs text-slate-600 mt-0.5">고객이 문의를 등록하면 아래에서 <strong class="text-teal-600">발송 ON</strong>으로 설정된 모든 담당자 이메일로 문의 내용이 자동 전송됩니다.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="toggleAdminPinChangeBox()" class="px-3.5 py-2 rounded-xl bg-teal-600/20 hover:bg-teal-600/40 border border-teal-400/40 text-xs font-bold text-teal-300 transition">
+              <button type="button" onclick="toggleAdminPinChangeBox()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-navy-900 transition">
                 🔑 관리자 비밀번호(6자리) 변경
               </button>
-              <button type="button" onclick="toggleAdminMode()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-rose-600/80 text-xs font-bold text-white transition">
+              <button type="button" onclick="toggleAdminMode()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-600 text-xs font-bold text-slate-700 hover:text-white transition">
                 관리자 모드 잠그기
               </button>
             </div>
           </div>
 
           <!-- Admin 6-Digit PIN Change Box -->
-          <div id="admin-pin-change-box" class="hidden bg-navy-900 border border-teal-500/40 rounded-xl p-4 sm:p-5 space-y-3">
+          <div id="admin-pin-change-box" class="hidden bg-sky-50/70 border border-sky-200 rounded-xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold text-teal-300">관리자 전용 비밀번호(숫자 6자리) 변경</h3>
-              <button type="button" onclick="toggleAdminPinChangeBox(false)" class="text-xs text-slate-400 hover:text-white">닫기 ✕</button>
+              <h3 class="text-sm font-extrabold text-navy-900">관리자 전용 비밀번호(숫자 6자리) 변경</h3>
+              <button type="button" onclick="toggleAdminPinChangeBox(false)" class="text-xs text-slate-500 hover:text-navy-900 font-bold">닫기 ✕</button>
             </div>
             <form onsubmit="changeAdminPinSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
               <div class="sm:col-span-3">
-                <label class="block text-[11px] font-bold text-slate-300 mb-1">현재 비밀번호 (6자리)</label>
-                <input id="pin-current" type="password" inputmode="numeric" maxlength="6" required placeholder="현재 6자리" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);" class="w-full px-3 py-2 rounded-lg bg-navy-950 border border-white/15 text-center font-display text-xs font-bold tracking-[0.25em] text-white focus:outline-none focus:border-teal-400" />
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">현재 비밀번호 (6자리)</label>
+                <input id="pin-current" type="password" inputmode="numeric" maxlength="6" required placeholder="현재 6자리" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-center font-display text-xs font-bold tracking-[0.25em] text-navy-900 focus:outline-none focus:border-teal-600" />
               </div>
               <div class="sm:col-span-3">
-                <label class="block text-[11px] font-bold text-slate-300 mb-1">새 비밀번호 (6자리)</label>
-                <input id="pin-new" type="password" inputmode="numeric" maxlength="6" required placeholder="새 숫자 6자리" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);" class="w-full px-3 py-2 rounded-lg bg-navy-950 border border-white/15 text-center font-display text-xs font-bold tracking-[0.25em] text-white focus:outline-none focus:border-teal-400" />
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">새 비밀번호 (6자리)</label>
+                <input id="pin-new" type="password" inputmode="numeric" maxlength="6" required placeholder="새 숫자 6자리" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-center font-display text-xs font-bold tracking-[0.25em] text-navy-900 focus:outline-none focus:border-teal-600" />
               </div>
               <div class="sm:col-span-3">
-                <label class="block text-[11px] font-bold text-slate-300 mb-1">새 비밀번호 확인</label>
-                <input id="pin-confirm" type="password" inputmode="numeric" maxlength="6" required placeholder="다시 6자리 입력" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);" class="w-full px-3 py-2 rounded-lg bg-navy-950 border border-white/15 text-center font-display text-xs font-bold tracking-[0.25em] text-white focus:outline-none focus:border-teal-400" />
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">새 비밀번호 확인</label>
+                <input id="pin-confirm" type="password" inputmode="numeric" maxlength="6" required placeholder="다시 6자리 입력" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-center font-display text-xs font-bold tracking-[0.25em] text-navy-900 focus:outline-none focus:border-teal-600" />
               </div>
               <div class="sm:col-span-3">
-                <button type="submit" class="w-full py-2 px-3 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition shadow">
+                <button type="submit" class="w-full py-2 px-3 rounded-lg bg-navy-900 hover:bg-teal-600 text-white text-xs font-extrabold transition shadow-sm">
                   새 비밀번호 저장
                 </button>
               </div>
             </form>
-            <p id="pin-change-msg" class="hidden text-xs font-bold text-rose-400"></p>
+            <p id="pin-change-msg" class="hidden text-xs font-bold text-rose-600"></p>
           </div>
 
           <!-- Add New Recipient Form -->
-          <form onsubmit="addAdminRecipient(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-navy-900/90 p-4 rounded-xl border border-white/10">
+          <form onsubmit="addAdminRecipient(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/90">
             <div class="sm:col-span-3">
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">부서 / 직책</label>
-              <input id="rec-dept" type="text" required placeholder="예: 운송사업팀" class="w-full px-3 py-2 rounded-lg bg-navy-950 border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-400" />
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">부서 / 직책</label>
+              <input id="rec-dept" type="text" required placeholder="예: 운송사업팀" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-navy-900 placeholder-slate-400 focus:outline-none focus:border-teal-600" />
             </div>
             <div class="sm:col-span-3">
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">담당자 성명</label>
-              <input id="rec-name" type="text" required placeholder="예: 김팀장" class="w-full px-3 py-2 rounded-lg bg-navy-950 border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-400" />
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">담당자 성명</label>
+              <input id="rec-name" type="text" required placeholder="예: 김팀장" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-navy-900 placeholder-slate-400 focus:outline-none focus:border-teal-600" />
             </div>
             <div class="sm:col-span-4">
-              <label class="block text-[11px] font-bold text-slate-300 mb-1">수신 이메일 주소 *</label>
-              <input id="rec-email" type="email" required placeholder="예: manager@logiwave.co.kr" class="w-full px-3 py-2 rounded-lg bg-navy-950 border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-400" />
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">수신 이메일 주소 *</label>
+              <input id="rec-email" type="email" required placeholder="예: manager@logiwave.co.kr" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-navy-900 placeholder-slate-400 focus:outline-none focus:border-teal-600" />
             </div>
             <div class="sm:col-span-2 flex items-end">
-              <button type="submit" class="w-full py-2 px-3 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition shadow">
+              <button type="submit" class="w-full py-2 px-3 rounded-lg bg-teal-600 hover:bg-navy-900 text-white text-xs font-extrabold transition shadow-sm">
                 + 담당자 추가
               </button>
             </div>
           </form>
 
           <!-- Registered Recipients List -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs text-slate-400 px-1">
-              <span>등록된 수신 담당자 목록</span>
-              <span id="recipient-active-count" class="text-teal-400 font-bold">활성 수신자 1명</span>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+              <span class="font-bold text-slate-700">등록된 수신 담당자 목록</span>
+              <span id="recipient-active-count" class="text-teal-600 font-extrabold">활성 수신자 1명</span>
             </div>
             <div id="admin-recipient-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
         </div>
 
         <div class="inquiry-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+          <div id="inquiry-form-col" class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
             <h2 class="text-lg font-extrabold text-navy-900 pb-4 border-b border-slate-100">견적 · 컨설팅 신청서 작성</h2>
             <form onsubmit="submitInquiryForm(event)" class="space-y-4 pt-5">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -852,6 +852,33 @@
                 <textarea id="f-content" rows="4" required placeholder="품목, 중량/파렛트 물동량, 상·하차지 또는 수출입 국가 등 상세 내용을 기재해 주세요." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600"></textarea>
               </div>
 
+              <!-- File & Photo Attachment Dropzone -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-bold text-slate-700">사진 · 제안서 · 파일 첨부 <span class="text-slate-400 font-normal">(선택 · 최대 3개, 개당 10MB)</span></label>
+                </div>
+                <div
+                  id="attachment-dropzone"
+                  onclick="document.getElementById('f-attachments').click()"
+                  ondragover="event.preventDefault(); this.classList.add('border-teal-600', 'bg-sky-50/60');"
+                  ondragleave="this.classList.remove('border-teal-600', 'bg-sky-50/60');"
+                  ondrop="handleAttachmentDrop(event)"
+                  class="cursor-pointer rounded-xl border-2 border-dashed border-slate-200 hover:border-teal-600 hover:bg-sky-50/40 transition p-3.5 text-center space-y-1"
+                >
+                  <div class="text-xs font-bold text-navy-900">📎 클릭하거나 파일을 이곳으로 끌어다 놓으세요</div>
+                  <p class="text-[11px] text-slate-500">화물 사진(JPG, PNG, WEBP), 제안서·물동량 엑셀·PDF·HWP·ZIP 첨부 가능</p>
+                  <input
+                    id="f-attachments"
+                    type="file"
+                    multiple
+                    accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.zip,.txt,.csv"
+                    onchange="handleAttachmentSelect(event)"
+                    class="hidden"
+                  />
+                </div>
+                <div id="selected-attachments-list" class="mt-2 space-y-1.5"></div>
+              </div>
+
               <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-100 text-[11px] text-navy-900 font-semibold flex items-center gap-2">
                 <span class="text-teal-600 font-extrabold">✉</span>
                 <span>전담 매니저의 공식 답변 등록 시 입력하신 <strong>이메일 주소로 답변 내용이 자동 발송</strong>됩니다.</span>
@@ -887,7 +914,7 @@
             </form>
           </div>
 
-          <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+          <div id="inquiry-board-col" class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <h2 class="text-lg font-extrabold text-navy-900">실시간 견적 · 물류 문의 현황</h2>
@@ -896,7 +923,53 @@
               <span id="inquiry-count-badge" class="px-3 py-1 rounded-full bg-sky-50 text-navy-900 font-display text-xs font-extrabold">총 3건</span>
             </div>
 
+            <!-- Inquiry Search & Date Range Filter Bar (Admin Mode ON Only) -->
+            <div id="inquiry-search-filter-bar" class="hidden mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-4">
+                  <label for="filter-date-start" class="block text-[11px] font-bold text-slate-600 mb-1">조회 시작일</label>
+                  <input id="filter-date-start" type="date" onchange="applyInquiryFilters()" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label for="filter-date-end" class="block text-[11px] font-bold text-slate-600 mb-1">조회 종료일</label>
+                  <input id="filter-date-end" type="date" onchange="applyInquiryFilters()" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label for="filter-service" class="block text-[11px] font-bold text-slate-600 mb-1">서비스 · 상태 구분</label>
+                  <select id="filter-service" onchange="applyInquiryFilters()" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-navy-900 focus:outline-none focus:border-teal-600">
+                    <option value="ALL">전체 서비스</option>
+                    <option value="운송서비스">운송서비스</option>
+                    <option value="보관서비스">보관서비스</option>
+                    <option value="수출입 물류서비스">수출입 물류서비스</option>
+                    <option value="통합 SCM 컨설팅">통합 SCM 컨설팅</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                  <input
+                    id="filter-keyword"
+                    type="text"
+                    placeholder="회사명, 담당자, 서비스 또는 문의 제목/내용 검색..."
+                    oninput="applyInquiryFilters()"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); applyInquiryFilters();}"
+                    class="w-full pl-3.5 pr-8 py-2 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 placeholder-slate-400 focus:outline-none focus:border-teal-600"
+                  />
+                  <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="applyInquiryFilters()" class="px-3.5 py-2 rounded-lg bg-navy-900 hover:bg-teal-600 text-white text-xs font-bold transition">
+                    조회
+                  </button>
+                  <button type="button" onclick="resetInquiryFilters()" class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+                    초기화
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div id="inquiry-list-container" class="divide-y divide-slate-100 mt-2"></div>
+            <div id="inquiry-pagination-container" class="pt-5 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-1.5"></div>
           </div>
         </div>
       </div>
@@ -1589,6 +1662,27 @@
     const STORAGE_KEY_ADMIN_PIN = 'logiwave_admin_pin_6_v1';
     const STORAGE_KEY_RECIPIENTS = 'logiwave_admin_recipients_v1';
     const STORAGE_KEY_INQUIRIES = 'logiwave_inquiry_records_v1';
+    const INQUIRIES_PER_PAGE = 5;
+
+    let isAdminMode = false;
+    let currentInquiryPage = 1;
+    let inquiryFilters = { startDate: '', endDate: '', service: 'ALL', keyword: '' };
+    const unlockedInquiryIds = new Set();
+    let editingCustomerInquiryId = null;
+    let confirmingCustomerDeleteId = null;
+    let pendingAttachments = [];
+    const MAX_ATTACHMENTS = 3;
+    const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+
+    const defaultRecipients = [
+      {
+        id: 'rec-default-1',
+        dept: '경영지원팀',
+        name: '총괄 담당자',
+        email: 'lw0730@logiwave.co.kr',
+        active: true
+      }
+    ];
 
     function getStoredAdminPin() {
       try {
@@ -1604,14 +1698,6 @@
       } catch (e) {}
     }
 
-    let isAdminMode = false;
-    const unlockedInquiryIds = new Set();
-
-    // Default Recipients (Saved in browser localStorage; editable only in Admin Mode)
-    const defaultRecipients = [
-      { id: 'rec-1', dept: '경영지원팀 (대표수신)', name: '총괄 담당자', email: 'lw0730@logiwave.co.kr', active: true }
-    ];
-
     function loadRecipients() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY_RECIPIENTS);
@@ -1621,6 +1707,332 @@
         }
       } catch (e) {}
       return defaultRecipients;
+    }
+
+    function deleteInquiry(id) {
+      const target = inquiryRecords.find(r => r.id === id);
+      if (!target) return;
+
+      inquiryRecords = inquiryRecords.filter(r => r.id !== id);
+      unlockedInquiryIds.delete(id);
+      saveInquiries(inquiryRecords);
+      renderInquiryBoard();
+      showInquiryToast(`[${target.company}] 문의글이 삭제되었으며 연번이 자동 재정렬되었습니다.`);
+    }
+
+    function goToInquiryPage(pageNum) {
+      const filteredList = getFilteredInquiries();
+      const totalPages = Math.max(1, Math.ceil(filteredList.length / INQUIRIES_PER_PAGE));
+      currentInquiryPage = Math.min(Math.max(1, pageNum), totalPages);
+      renderInquiryBoard();
+    }
+
+    function getFilteredInquiries() {
+      const start = inquiryFilters.startDate;
+      const end = inquiryFilters.endDate;
+      const service = inquiryFilters.service;
+      const kw = (inquiryFilters.keyword || '').trim().toLowerCase();
+
+      // Assign dynamic sequential number (1 = oldest, N = newest) based on current array order
+      const totalRecords = inquiryRecords.length;
+      const numberedRecords = inquiryRecords.map((item, idx) => ({
+        ...item,
+        seqNo: totalRecords - idx
+      }));
+
+      return numberedRecords.filter((item) => {
+        if (start && item.date < start) return false;
+        if (end && item.date > end) return false;
+        if (service && service !== 'ALL' && item.service !== service) return false;
+
+        if (kw) {
+          const isUnlocked = !item.secret || isAdminMode || unlockedInquiryIds.has(item.id);
+          const searchableFields = [
+            String(item.seqNo),
+            `no.${item.seqNo}`,
+            item.service || '',
+            item.date || '',
+            isUnlocked ? (item.company || '') : (item.company ? item.company.slice(0, 2) : ''),
+            isUnlocked ? (item.manager || '') : '',
+            isUnlocked ? (item.content || '') : '',
+            isUnlocked ? (item.reply || '') : ''
+          ].join(' ').toLowerCase();
+
+          if (!searchableFields.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function applyInquiryFilters() {
+      const startEl = document.getElementById('filter-date-start');
+      const endEl = document.getElementById('filter-date-end');
+      const serviceEl = document.getElementById('filter-service');
+      const kwEl = document.getElementById('filter-keyword');
+
+      inquiryFilters.startDate = startEl ? startEl.value : '';
+      inquiryFilters.endDate = endEl ? endEl.value : '';
+      inquiryFilters.service = serviceEl ? serviceEl.value : 'ALL';
+      inquiryFilters.keyword = kwEl ? kwEl.value : '';
+
+      currentInquiryPage = 1;
+      renderInquiryBoard();
+    }
+
+    function resetInquiryFilters() {
+      const startEl = document.getElementById('filter-date-start');
+      const endEl = document.getElementById('filter-date-end');
+      const serviceEl = document.getElementById('filter-service');
+      const kwEl = document.getElementById('filter-keyword');
+
+      if (startEl) startEl.value = '';
+      if (endEl) endEl.value = '';
+      if (serviceEl) serviceEl.value = 'ALL';
+      if (kwEl) kwEl.value = '';
+
+      inquiryFilters = { startDate: '', endDate: '', service: 'ALL', keyword: '' };
+      currentInquiryPage = 1;
+      renderInquiryBoard();
+    }
+
+    function renderInquiryBoard() {
+      const container = document.getElementById('inquiry-list-container');
+      const countBadge = document.getElementById('inquiry-count-badge');
+      const paginationContainer = document.getElementById('inquiry-pagination-container');
+      if (!container) return;
+
+      const filteredList = getFilteredInquiries();
+      const totalCount = filteredList.length;
+      const totalPages = Math.max(1, Math.ceil(totalCount / INQUIRIES_PER_PAGE));
+      if (currentInquiryPage > totalPages) currentInquiryPage = totalPages;
+
+      const startIdx = (currentInquiryPage - 1) * INQUIRIES_PER_PAGE;
+      const pageItems = filteredList.slice(startIdx, startIdx + INQUIRIES_PER_PAGE);
+
+      const isFiltered = Boolean(inquiryFilters.startDate || inquiryFilters.endDate || inquiryFilters.service !== 'ALL' || inquiryFilters.keyword.trim());
+      countBadge.textContent = isFiltered
+        ? `검색 ${totalCount}건 / 전체 ${inquiryRecords.length}건`
+        : `총 ${totalCount}건 (${currentInquiryPage}/${totalPages} 페이지)`;
+
+      if (pageItems.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-600">설정하신 기간 또는 검색어와 일치하는 문의 내역이 없습니다.</p>
+            <button type="button" onclick="resetInquiryFilters()" class="mt-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-navy-900 transition">
+              전체 목록 다시 보기
+            </button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = pageItems.map((item) => {
+          const maskedCompany = item.company.length > 2 ? item.company.slice(0, 2) + '***' : item.company + '*';
+          const isUnlockedByAuthor = unlockedInquiryIds.has(item.id);
+          const showContent = !item.secret || isAdminMode || isUnlockedByAuthor;
+          const hasReply = Boolean(item.reply);
+          const displayEmail = showContent ? item.email : maskEmailAddress(item.email);
+          const currentReplyDraft = item.reply || '';
+          const isEditingThis = editingCustomerInquiryId === item.id;
+          const isConfirmingDelete = confirmingCustomerDeleteId === item.id;
+
+          return `
+            <div class="py-5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-navy-900 text-white font-display text-[11px] font-extrabold">No.${item.seqNo}</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-navy-900 text-[11px] font-extrabold">${item.service}</span>
+                ${item.secret ? `<span class="px-2 py-0.5 rounded ${showContent ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-600'} text-[11px] font-bold">${showContent ? '🔓 잠금해제됨' : '🔒 비밀글'}</span>` : ''}
+                ${item.secret && isUnlockedByAuthor && !isAdminMode ? `
+                  <button type="button" onclick="startCustomerEdit(${item.id})" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-navy-900 text-[10px] font-bold transition">수정하기</button>
+                  <button type="button" onclick="requestCustomerDelete(${item.id})" class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold transition">삭제하기</button>
+                  <button type="button" onclick="lockInquiry(${item.id})" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition">다시 잠그기</button>
+                ` : ''}
+                <span class="text-xs font-bold text-slate-700">${showContent ? `${item.company} (${item.manager})` : maskedCompany}</span>
+                <span class="font-display text-[11px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/80">${displayEmail}</span>
+              </div>
+                <div class="flex items-center gap-1.5">
+                  ${item.emailSent ? `<span class="px-2 py-0.5 rounded-full bg-sky-50 text-navy-800 border border-sky-200 text-[10px] font-extrabold" title="${item.emailSentAt || ''}">✉ 회신 발송완료</span>` : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${hasReply ? 'bg-teal-50 text-teal-600' : 'bg-amber-50 text-amber-700'}">
+                    ${hasReply ? '답변완료' : '접수대기'}
+                  </span>
+                  <span class="font-display text-xs text-slate-400">${item.date}</span>
+                </div>
+              </div>
+
+              ${isConfirmingDelete && showContent ? `
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-rose-800">이 문의글을 정말 삭제하시겠습니까? 삭제 후에는 복구할 수 없습니다.</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="confirmCustomerDelete(${item.id})" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">삭제 확인</button>
+                    <button type="button" onclick="cancelCustomerDelete()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">취소</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${showContent ? (isEditingThis ? `
+                <form onsubmit="saveCustomerEdit(event, ${item.id})" class="p-4 rounded-xl bg-sky-50/60 border border-teal-600/30 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-navy-900">문의 내용 수정 (작성자 본인 인증됨)</span>
+                    <button type="button" onclick="cancelCustomerEdit()" class="text-xs text-slate-500 hover:text-navy-900 font-bold">취소 ✕</button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">서비스 구분</label>
+                      <select id="edit-service-${item.id}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-navy-900">
+                        <option value="운송서비스" ${item.service === '운송서비스' ? 'selected' : ''}>운송서비스</option>
+                        <option value="보관서비스" ${item.service === '보관서비스' ? 'selected' : ''}>보관서비스 (WMS/3PL)</option>
+                        <option value="수출입 물류서비스" ${item.service === '수출입 물류서비스' ? 'selected' : ''}>수출입 물류서비스</option>
+                        <option value="통합 SCM 컨설팅" ${item.service === '통합 SCM 컨설팅' ? 'selected' : ''}>통합 SCM 컨설팅</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">회사명</label>
+                      <input id="edit-company-${item.id}" type="text" required value="${item.company.replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">담당자명</label>
+                      <input id="edit-manager-${item.id}" type="text" required value="${item.manager.replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">연락처</label>
+                      <input id="edit-phone-${item.id}" type="tel" value="${(item.phone || '').replace(/"/g, '&quot;')}" placeholder="010-1234-5678" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-700 mb-1">이메일</label>
+                      <input id="edit-email-${item.id}" type="email" required value="${item.email.replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-navy-900" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">화물정보 및 문의내용</label>
+                    <textarea id="edit-content-${item.id}" rows="3" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-navy-900 focus:outline-none focus:border-teal-600">${item.content}</textarea>
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button type="button" onclick="cancelCustomerEdit()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">취소</button>
+                    <button type="submit" class="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shadow-sm transition">수정 내용 저장</button>
+                  </div>
+                </form>
+              ` : `
+                <p class="text-sm text-slate-700 leading-relaxed">${item.content}</p>
+                ${Array.isArray(item.attachments) && item.attachments.length > 0 ? `
+                  <div class="pt-2 space-y-2">
+                    <div class="text-[11px] font-bold text-slate-500">📎 첨부파일 (${item.attachments.length}개 · 담당자 이메일 동시 전송됨)</div>
+                    <div class="flex flex-wrap gap-2">
+                      ${item.attachments.map((att, attIdx) => `
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                          <span>${att.isImage ? '🖼️' : '📄'}</span>
+                          <span class="font-bold text-navy-900 max-w-[160px] truncate" title="${att.name}">${att.name}</span>
+                          <span class="text-[10px] text-slate-400">(${att.sizeLabel})</span>
+                          ${att.dataUrl ? `
+                            <a href="${att.dataUrl}" download="${att.name}" class="px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-500 text-white text-[10px] font-bold transition">다운로드</a>
+                          ` : ''}
+                        </div>
+                      `).join('')}
+                    </div>
+                    ${item.attachments.some(att => att.isImage && att.dataUrl) ? `
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        ${item.attachments.filter(att => att.isImage && att.dataUrl).map(att => `
+                          <a href="${att.dataUrl}" download="${att.name}" title="클릭하여 원본 다운로드">
+                            <img src="${att.dataUrl}" alt="${att.name}" class="w-20 h-20 object-cover rounded-lg border border-slate-200 shadow-sm hover:opacity-90 transition" />
+                          </a>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              `) : `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <span class="text-xs text-slate-500 font-medium">🔒 작성자 본인(숫자 4자리 비밀번호) 및 관리자만 열람할 수 있는 비공개 문의입니다.${Array.isArray(item.attachments) && item.attachments.length > 0 ? ` <strong class="text-navy-900">(📎 첨부 ${item.attachments.length}건 포함)</strong>` : ''}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <input
+                      id="unlock-pin-${item.id}"
+                      type="password"
+                      inputmode="numeric"
+                      maxlength="4"
+                      placeholder="4자리"
+                      oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);"
+                      onkeydown="if(event.key==='Enter'){event.preventDefault(); unlockInquiry(${item.id});}"
+                      class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-center font-display text-xs font-bold tracking-[0.25em] text-navy-900 focus:outline-none focus:border-teal-600"
+                    />
+                    <button type="button" onclick="unlockInquiry(${item.id})" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-teal-600 text-white text-xs font-bold transition">
+                      확인
+                    </button>
+                  </div>
+                </div>
+              `}
+
+              ${hasReply && showContent ? `
+                <div class="p-4 rounded-xl bg-slate-50 border-l-4 border-teal-600 text-xs text-slate-700 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-navy-900">(주)로지웨이브 전담팀 답변</span>
+                    ${item.emailSent ? `<span class="text-[11px] text-teal-600 font-semibold">수신: ${displayEmail} ${item.emailSentAt ? `(${item.emailSentAt})` : ''}</span>` : ''}
+                  </div>
+                  <p class="leading-relaxed whitespace-pre-line text-slate-800">${item.reply}</p>
+                </div>
+              ` : ''}
+
+              ${isAdminMode ? `
+                <div class="pt-3 space-y-2.5">
+                  <div class="space-y-2">
+                    <label for="reply-input-${item.id}" class="block text-[11px] font-extrabold text-navy-900">관리자 공식 답변 작성 (Enter로 줄바꿈하며 문단 작성 가능)</label>
+                    <textarea id="reply-input-${item.id}" rows="10" placeholder="고객님께 전달할 공식 답변 내용을 문단별로 자유롭게 작성해 주세요.&#10;Enter 키를 누르시면 다음 줄로 내려가며 입력창 크기도 우측 하단을 끌어 조절할 수 있습니다." class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-navy-900 leading-relaxed resize-y min-h-[240px] focus:outline-none focus:border-teal-600">${currentReplyDraft}</textarea>
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+                      <button type="button" onclick="saveAdminReply(${item.id})" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold shadow-sm transition">
+                        답변 저장 및 회신 완료
+                      </button>
+                      <button type="button" onclick="deleteInquiry(${item.id})" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow-sm transition" title="스팸 또는 불필요한 문의글 삭제 (삭제 시 연번 자동 재정렬)">
+                        삭제
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                    <span>고객 이메일: <strong class="text-navy-900">${item.email}</strong> ${item.phone ? `· 연락처: <strong class="text-navy-900">${item.phone}</strong>` : ''} ${item.secret && item.password ? `· 고객 비밀번호: <strong class="text-teal-600 font-display">${item.password}</strong>` : ''}</span>
+                    ${item.dispatchedTo && item.dispatchedTo.length ? `<span>전송된 담당자: <strong class="text-teal-700">${item.dispatchedTo.join(', ')}</strong></span>` : ''}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (paginationContainer) {
+        if (totalPages <= 1) {
+          paginationContainer.innerHTML = `
+            <span class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-display text-xs font-extrabold">1</span>
+          `;
+        } else {
+          const maxVisible = 5;
+          let startPage = Math.max(1, currentInquiryPage - Math.floor(maxVisible / 2));
+          let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+          if (endPage - startPage + 1 < maxVisible) {
+            startPage = Math.max(1, endPage - maxVisible + 1);
+          }
+
+          let buttonsHtml = `
+            <button type="button" onclick="goToInquiryPage(${currentInquiryPage - 1})" ${currentInquiryPage === 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold ${currentInquiryPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100'} transition">
+              이전
+            </button>
+          `;
+
+          for (let p = startPage; p <= endPage; p++) {
+            const isActive = p === currentInquiryPage;
+            buttonsHtml += `
+              <button type="button" onclick="goToInquiryPage(${p})" class="w-8 h-8 rounded-lg font-display text-xs font-extrabold transition ${isActive ? 'bg-navy-900 text-white shadow-sm' : 'border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-teal-600'}">
+                ${p}
+              </button>
+            `;
+          }
+
+          buttonsHtml += `
+            <button type="button" onclick="goToInquiryPage(${currentInquiryPage + 1})" ${currentInquiryPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold ${currentInquiryPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100'} transition">
+              다음
+            </button>
+          `;
+
+          paginationContainer.innerHTML = buttonsHtml;
+        }
+      }
     }
 
     function saveRecipients(list) {
@@ -1707,26 +2119,54 @@
       if (countEl) countEl.textContent = `활성 수신자 ${activeCount}명 / 전체 ${adminRecipients.length}명`;
 
       listEl.innerHTML = adminRecipients.map((rec) => `
-        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-navy-900 border ${rec.active ? 'border-teal-500/40' : 'border-white/10 opacity-60'}">
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border transition ${rec.active ? 'bg-sky-50/50 border-teal-600/30' : 'bg-slate-50 border-slate-200 opacity-65'}">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-teal-300">${rec.dept}</span>
-              <span class="text-xs font-extrabold text-white truncate">${rec.name}</span>
+              <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-extrabold text-navy-900">${rec.dept}</span>
+              <span class="text-xs font-extrabold text-navy-900 truncate">${rec.name}</span>
             </div>
-            <div class="font-display text-xs text-slate-300 mt-1 truncate">${rec.email}</div>
+            <div class="font-display text-xs text-slate-600 mt-1 truncate">${rec.email}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleRecipientActive('${rec.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${rec.active ? 'bg-teal-600 text-white' : 'bg-slate-700 text-slate-300'}">
+            <button type="button" onclick="sendTestActivationEmail('${rec.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 text-navy-900 text-[11px] font-bold transition" title="최초 1회 이메일 활성화(Activate Form) 및 수신 테스트 메일 발송">
+              인증메일 발송
+            </button>
+            <button type="button" onclick="toggleRecipientActive('${rec.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${rec.active ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-200 text-slate-600'}">
               ${rec.active ? '발송 ON' : '발송 OFF'}
             </button>
             ${adminRecipients.length > 1 ? `
-              <button type="button" onclick="deleteAdminRecipient('${rec.id}')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-rose-600 text-slate-300 hover:text-white text-[11px] font-bold transition" title="담당자 삭제">
+              <button type="button" onclick="deleteAdminRecipient('${rec.id}')" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-600 border border-slate-200 hover:border-rose-600 text-slate-500 hover:text-white text-[11px] font-bold transition" title="담당자 삭제">
                 삭제
               </button>
             ` : ''}
           </div>
         </div>
       `).join('');
+    }
+
+    function sendTestActivationEmail(id) {
+      const target = adminRecipients.find(r => r.id === id);
+      if (!target || !target.email) return;
+
+      fetch(`https://formsubmit.co/ajax/${encodeURIComponent(target.email)}`, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: '[(주)로지웨이브] 수신 담당자 이메일 인증 및 테스트 발송',
+          _template: 'table',
+          _captcha: 'false',
+          담당자: `${target.dept} ${target.name}`,
+          수신이메일: target.email,
+          안내사항: '처음 등록하신 이메일인 경우 FormSubmit에서 온 Activate Form 버튼을 1회 클릭해 주시면 이후 고객 문의가 즉시 수신됩니다.',
+          발송일시: new Date().toLocaleString('ko-KR')
+        })
+      }).catch(() => {});
+
+      showInquiryToast(`[${target.email}] 주소로 인증/테스트 메일을 발송했습니다. 받은편지함(또는 스팸함)에서 'Activate Form' 버튼을 1회 클릭해 주세요!`);
     }
 
     function addAdminRecipient(e) {
@@ -1736,17 +2176,18 @@
       const email = document.getElementById('rec-email').value.trim();
       if (!dept || !name || !email) return;
 
-      adminRecipients.push({
+      const newRec = {
         id: 'rec-' + Date.now(),
         dept,
         name,
         email,
         active: true
-      });
+      };
+      adminRecipients.push(newRec);
       saveRecipients(adminRecipients);
       renderAdminRecipients();
       e.target.reset();
-      showInquiryToast(`[${dept} ${name} (${email})] 수신 담당자가 추가되었습니다.`);
+      sendTestActivationEmail(newRec.id);
     }
 
     function toggleRecipientActive(id) {
@@ -1788,14 +2229,16 @@
     function toggleAdminMode() {
       const btn = document.getElementById('btn-toggle-admin');
       const adminPanel = document.getElementById('admin-recipient-panel');
+      const searchFilterBar = document.getElementById('inquiry-search-filter-bar');
       if (isAdminMode) {
         isAdminMode = false;
         btn.textContent = '관리자 답변 모드: OFF';
         btn.className = 'px-4 py-2 rounded-xl text-xs font-bold border border-white/20 bg-white/10 hover:bg-white/20 text-white transition';
         if (adminPanel) adminPanel.classList.add('hidden');
+        if (searchFilterBar) searchFilterBar.classList.add('hidden');
         toggleAdminPinChangeBox(false);
-        renderInquiryBoard();
-        showInquiryToast('관리자 모드가 잠금 처리되었습니다.');
+        resetInquiryFilters();
+        showInquiryToast('관리자 답변 모드가 종료되었습니다.');
       } else {
         const modal = document.getElementById('admin-auth-modal');
         const input = document.getElementById('admin-pin-input');
@@ -1838,6 +2281,7 @@
     function activateAdminSession(toastMessage) {
       const btn = document.getElementById('btn-toggle-admin');
       const adminPanel = document.getElementById('admin-recipient-panel');
+      const searchFilterBar = document.getElementById('inquiry-search-filter-bar');
       isAdminMode = true;
       closeAdminAuthModal();
       if (btn) {
@@ -1848,6 +2292,7 @@
         adminPanel.classList.remove('hidden');
         renderAdminRecipients();
       }
+      if (searchFilterBar) searchFilterBar.classList.remove('hidden');
       renderInquiryBoard();
       showInquiryToast(toastMessage);
     }
@@ -2018,50 +2463,231 @@
       }
     }
 
+    function lockInquiry(id) {
+      unlockedInquiryIds.delete(id);
+      if (editingCustomerInquiryId === id) editingCustomerInquiryId = null;
+      if (confirmingCustomerDeleteId === id) confirmingCustomerDeleteId = null;
+      renderInquiryBoard();
+      showInquiryToast('비공개 문의글이 다시 잠금 처리되었습니다.');
+    }
+
+    function startCustomerEdit(id) {
+      if (!unlockedInquiryIds.has(id) && !isAdminMode) return;
+      editingCustomerInquiryId = id;
+      confirmingCustomerDeleteId = null;
+      renderInquiryBoard();
+    }
+
+    function cancelCustomerEdit() {
+      editingCustomerInquiryId = null;
+      renderInquiryBoard();
+    }
+
+    function saveCustomerEdit(e, id) {
+      e.preventDefault();
+      if (!unlockedInquiryIds.has(id) && !isAdminMode) return;
+      const item = inquiryRecords.find(r => r.id === id);
+      if (!item) return;
+
+      const serviceEl = document.getElementById('edit-service-' + id);
+      const companyEl = document.getElementById('edit-company-' + id);
+      const managerEl = document.getElementById('edit-manager-' + id);
+      const phoneEl = document.getElementById('edit-phone-' + id);
+      const emailEl = document.getElementById('edit-email-' + id);
+      const contentEl = document.getElementById('edit-content-' + id);
+
+      if (serviceEl) item.service = serviceEl.value;
+      if (companyEl && companyEl.value.trim()) item.company = companyEl.value.trim();
+      if (managerEl && managerEl.value.trim()) item.manager = managerEl.value.trim();
+      if (phoneEl) item.phone = phoneEl.value.trim();
+      if (emailEl && emailEl.value.trim()) item.email = emailEl.value.trim();
+      if (contentEl && contentEl.value.trim()) item.content = contentEl.value.trim();
+
+      saveInquiries(inquiryRecords);
+      editingCustomerInquiryId = null;
+      renderInquiryBoard();
+      showInquiryToast(`[${item.company}] 문의 내용이 수정 저장되었습니다.`);
+    }
+
+    function requestCustomerDelete(id) {
+      if (!unlockedInquiryIds.has(id) && !isAdminMode) return;
+      confirmingCustomerDeleteId = id;
+      editingCustomerInquiryId = null;
+      renderInquiryBoard();
+    }
+
+    function cancelCustomerDelete() {
+      confirmingCustomerDeleteId = null;
+      renderInquiryBoard();
+    }
+
+    function confirmCustomerDelete(id) {
+      if (!unlockedInquiryIds.has(id) && !isAdminMode) return;
+      confirmingCustomerDeleteId = null;
+      deleteInquiry(id);
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + 'B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + 'KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + 'MB';
+    }
+
+    function addFilesToPending(fileList) {
+      const incoming = Array.from(fileList || []);
+      if (incoming.length === 0) return;
+
+      for (const file of incoming) {
+        if (pendingAttachments.length >= MAX_ATTACHMENTS) {
+          showInquiryToast(`첨부파일은 최대 ${MAX_ATTACHMENTS}개까지 등록할 수 있습니다.`);
+          break;
+        }
+        if (file.size > MAX_FILE_SIZE_BYTES) {
+          showInquiryToast(`[${file.name}] 파일 크기가 10MB를 초과하여 제외되었습니다.`);
+          continue;
+        }
+        pendingAttachments.push(file);
+      }
+      renderSelectedAttachments();
+    }
+
+    function handleAttachmentSelect(e) {
+      addFilesToPending(e.target.files);
+      e.target.value = '';
+    }
+
+    function handleAttachmentDrop(e) {
+      e.preventDefault();
+      const dz = document.getElementById('attachment-dropzone');
+      if (dz) dz.classList.remove('border-teal-600', 'bg-sky-50/60');
+      if (e.dataTransfer && e.dataTransfer.files) {
+        addFilesToPending(e.dataTransfer.files);
+      }
+    }
+
+    function removePendingAttachment(index) {
+      pendingAttachments.splice(index, 1);
+      renderSelectedAttachments();
+    }
+
+    function renderSelectedAttachments() {
+      const listEl = document.getElementById('selected-attachments-list');
+      if (!listEl) return;
+
+      if (pendingAttachments.length === 0) {
+        listEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = pendingAttachments.map((file, idx) => {
+        const isImg = file.type && file.type.startsWith('image/');
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span>${isImg ? '🖼️' : '📄'}</span>
+              <span class="font-bold text-navy-900 truncate">${file.name}</span>
+              <span class="text-[11px] text-slate-400 shrink-0">(${formatFileSize(file.size)})</span>
+            </div>
+            <button type="button" onclick="removePendingAttachment(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold shrink-0 px-1.5">삭제 ✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildAttachmentMetadata(files) {
+      return Promise.all(
+        files.map((file) => new Promise((resolve) => {
+          const isImage = Boolean(file.type && file.type.startsWith('image/'));
+          const baseMeta = {
+            name: file.name,
+            sizeLabel: formatFileSize(file.size),
+            isImage,
+            dataUrl: ''
+          };
+          // Store compact preview/download dataUrl for files <= 1.2MB so localStorage remains fast
+          if (file.size <= 1.2 * 1024 * 1024) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              baseMeta.dataUrl = typeof reader.result === 'string' ? reader.result : '';
+              resolve(baseMeta);
+            };
+            reader.onerror = () => resolve(baseMeta);
+            reader.readAsDataURL(file);
+          } else {
+            resolve(baseMeta);
+          }
+        }))
+      );
+    }
+
     /**
-     * Dispatches customer inquiry to all active admin recipient emails via FormSubmit AJAX endpoint
+     * Dispatches customer inquiry (including attached photos/proposals) individually
+     * to every active admin recipient email in the background without blocking UI.
      */
-    async function dispatchInquiryToAdminEmails(payload) {
+    function dispatchInquiryToAdminEmails(payload, filesToAttach = []) {
       const activeList = adminRecipients.filter(r => r.active && r.email);
       const targetList = activeList.length > 0 ? activeList : defaultRecipients;
-      const primaryEmail = targetList[0].email;
-      const ccEmails = targetList.slice(1).map(r => r.email).join(',');
 
-      const formBody = {
-        _subject: `[LOGIWAVE 신규 고객문의] ${payload.company} (${payload.service})`,
-        _template: 'table',
-        _captcha: 'false',
-        회사명: payload.company,
-        담당자명: payload.manager,
-        연락처: payload.phone,
-        고객이메일: payload.email,
-        서비스구분: payload.service,
-        문의내용: payload.content,
-        접수일자: payload.date
-      };
-      if (ccEmails) {
-        formBody._cc = ccEmails;
-      }
+      targetList.forEach((recipient) => {
+        try {
+          if (filesToAttach.length > 0) {
+            const formData = new FormData();
+            formData.append('_subject', `[LOGIWAVE 신규 고객문의·첨부포함] ${payload.company} (${payload.service})`);
+            formData.append('_template', 'table');
+            formData.append('_captcha', 'false');
+            formData.append('수신담당자', `${recipient.dept} ${recipient.name}`);
+            formData.append('회사명', payload.company);
+            formData.append('담당자명', payload.manager);
+            formData.append('연락처', payload.phone);
+            formData.append('고객이메일', payload.email);
+            formData.append('서비스구분', payload.service);
+            formData.append('문의내용', payload.content);
+            formData.append('첨부파일목록', filesToAttach.map(f => `${f.name} (${formatFileSize(f.size)})`).join(', '));
+            formData.append('접수일자', payload.date);
+            filesToAttach.forEach((file, idx) => {
+              formData.append(idx === 0 ? 'attachment' : `attachment_${idx + 1}`, file, file.name);
+            });
 
-      try {
-        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(primaryEmail)}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(formBody)
-        });
-      } catch (err) {
-        // Silent fallback when running locally without network
-      }
+            fetch(`https://formsubmit.co/${encodeURIComponent(recipient.email)}`, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: formData
+            }).catch(() => {});
+          } else {
+            const formBody = {
+              _subject: `[LOGIWAVE 신규 고객문의] ${payload.company} (${payload.service})`,
+              _template: 'table',
+              _captcha: 'false',
+              수신담당자: `${recipient.dept} ${recipient.name}`,
+              회사명: payload.company,
+              담당자명: payload.manager,
+              연락처: payload.phone,
+              고객이메일: payload.email,
+              서비스구분: payload.service,
+              문의내용: payload.content,
+              접수일자: payload.date
+            };
+
+            fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient.email)}`, {
+              method: 'POST',
+              keepalive: true,
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify(formBody)
+            }).catch(() => {});
+          }
+        } catch (err) {
+          // Silent background fallback
+        }
+      });
 
       return targetList.map(r => r.email);
     }
 
     async function submitInquiryForm(e) {
       e.preventDefault();
-      const submitBtn = document.getElementById('btn-submit-inquiry');
       const company = document.getElementById('f-company').value.trim();
       const manager = document.getElementById('f-manager').value.trim();
       const phone = document.getElementById('f-phone').value.trim();
@@ -2077,15 +2703,12 @@
         return;
       }
 
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = '담당자 이메일로 문의 전송 중...';
-      }
-
       const nextId = inquiryRecords.length > 0 ? Math.max(...inquiryRecords.map(r => r.id)) + 1 : 101;
       const today = new Date().toISOString().slice(0, 10);
+      const filesSnapshot = [...pendingAttachments];
 
-      const dispatchedEmails = await dispatchInquiryToAdminEmails({
+      // 1. Trigger background email dispatch (with actual attached files) immediately
+      const dispatchedEmails = dispatchInquiryToAdminEmails({
         company,
         manager,
         phone,
@@ -2093,8 +2716,11 @@
         service,
         content,
         date: today
-      });
+      }, filesSnapshot);
 
+      const attachmentMeta = await buildAttachmentMetadata(filesSnapshot);
+
+      // 2. Save record & update board instantaneously
       inquiryRecords.unshift({
         id: nextId,
         company,
@@ -2103,6 +2729,7 @@
         email,
         service,
         content,
+        attachments: attachmentMeta,
         secret,
         password,
         date: today,
@@ -2114,22 +2741,17 @@
 
       saveInquiries(inquiryRecords);
 
-      if (secret) {
-        unlockedInquiryIds.add(nextId);
-      }
-
       e.target.reset();
+      pendingAttachments = [];
+      renderSelectedAttachments();
       document.getElementById('f-secret').checked = true;
       toggleSecretPinField();
+      currentInquiryPage = 1;
       renderInquiryBoard();
 
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = '맞춤형 견적 · 상담 문의 등록하기 →';
-      }
-
-      const secretNote = secret ? ' (설정한 4자리 비밀번호로 언제든 열람 가능)' : '';
-      showInquiryToast(`[${company}] ${service} 문의가 접수되어 (주)로지웨이브 전담 담당자 이메일로 전송되었습니다${secretNote}.`);
+      const attachNote = attachmentMeta.length > 0 ? ` · 첨부파일 ${attachmentMeta.length}건 포함` : '';
+      const secretNote = secret ? ' (비공개 잠금 상태로 저장됨 · 설정한 4자리 비밀번호로 열람 가능)' : '';
+      showInquiryToast(`[${company}] ${service} 문의가 즉시 접수되었습니다${attachNote}${secretNote}. 전담 담당자에게도 자동 전달됩니다.`);
     }
 
     function saveAdminReply(id) {
@@ -2159,91 +2781,6 @@
       renderInquiryBoard();
 
       showInquiryToast(`[(주)로지웨이브] 답변이 저장되었으며 고객(${item.email}) 이메일 회신 처리가 완료되었습니다.`);
-    }
-
-    function renderInquiryBoard() {
-      const container = document.getElementById('inquiry-list-container');
-      const countBadge = document.getElementById('inquiry-count-badge');
-      if (!container) return;
-
-      countBadge.textContent = `총 ${inquiryRecords.length}건`;
-
-      container.innerHTML = inquiryRecords.map((item) => {
-        const maskedCompany = item.company.length > 2 ? item.company.slice(0, 2) + '***' : item.company + '*';
-        const isUnlockedByAuthor = unlockedInquiryIds.has(item.id);
-        const showContent = !item.secret || isAdminMode || isUnlockedByAuthor;
-        const hasReply = Boolean(item.reply);
-        const displayEmail = showContent ? item.email : maskEmailAddress(item.email);
-        const currentReplyDraft = item.reply || '';
-
-        return `
-          <div class="py-5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-navy-900 text-[11px] font-extrabold">${item.service}</span>
-                ${item.secret ? `<span class="px-2 py-0.5 rounded ${showContent ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-600'} text-[11px] font-bold">${showContent ? '🔓 잠금해제됨' : '🔒 비밀글'}</span>` : ''}
-                <span class="text-xs font-bold text-slate-700">${showContent ? `${item.company} (${item.manager})` : maskedCompany}</span>
-                <span class="font-display text-[11px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/80">${displayEmail}</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                ${item.emailSent ? `<span class="px-2 py-0.5 rounded-full bg-sky-50 text-navy-800 border border-sky-200 text-[10px] font-extrabold" title="${item.emailSentAt || ''}">✉ 회신 발송완료</span>` : ''}
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${hasReply ? 'bg-teal-50 text-teal-600' : 'bg-amber-50 text-amber-700'}">
-                  ${hasReply ? '답변완료' : '접수대기'}
-                </span>
-                <span class="font-display text-xs text-slate-400">${item.date}</span>
-              </div>
-            </div>
-
-            ${showContent ? `
-              <p class="text-sm text-slate-700 leading-relaxed">${item.content}</p>
-            ` : `
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <span class="text-xs text-slate-500 font-medium">🔒 작성자 본인(숫자 4자리 비밀번호) 및 관리자만 열람할 수 있는 비공개 문의입니다.</span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <input
-                    id="unlock-pin-${item.id}"
-                    type="password"
-                    inputmode="numeric"
-                    maxlength="4"
-                    placeholder="4자리"
-                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);"
-                    onkeydown="if(event.key==='Enter'){event.preventDefault(); unlockInquiry(${item.id});}"
-                    class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-center font-display text-xs font-bold tracking-[0.25em] text-navy-900 focus:outline-none focus:border-teal-600"
-                  />
-                  <button type="button" onclick="unlockInquiry(${item.id})" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-teal-600 text-white text-xs font-bold transition">
-                    확인
-                  </button>
-                </div>
-              </div>
-            `}
-
-            ${hasReply && showContent ? `
-              <div class="p-3.5 rounded-xl bg-slate-50 border-l-4 border-teal-600 text-xs text-slate-700 space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-extrabold text-navy-900">(주)로지웨이브 전담팀 답변</span>
-                  ${item.emailSent ? `<span class="text-[11px] text-teal-600 font-semibold">수신: ${displayEmail} ${item.emailSentAt ? `(${item.emailSentAt})` : ''}</span>` : ''}
-                </div>
-                <p class="leading-relaxed">${item.reply}</p>
-              </div>
-            ` : ''}
-
-            ${isAdminMode ? `
-              <div class="pt-2 space-y-2">
-                <div class="flex flex-col sm:flex-row gap-2">
-                  <input id="reply-input-${item.id}" type="text" value="${currentReplyDraft.replace(/"/g, '&quot;')}" placeholder="관리자 공식 답변 입력 (저장 시 고객 이메일 회신 처리)..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-teal-600" />
-                  <button onclick="saveAdminReply(${item.id})" class="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shrink-0 shadow-sm transition">
-                    답변 저장 및 회신 완료
-                  </button>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <span>고객 이메일: <strong class="text-navy-900">${item.email}</strong> ${item.phone ? `· 연락처: <strong class="text-navy-900">${item.phone}</strong>` : ''} ${item.secret && item.password ? `· 고객 비밀번호: <strong class="text-teal-600 font-display">${item.password}</strong>` : ''}</span>
-                  ${item.dispatchedTo && item.dispatchedTo.length ? `<span>전송된 담당자: <strong class="text-teal-700">${item.dispatchedTo.join(', ')}</strong></span>` : ''}
-                </div>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
     }
 
     // Initialize All Sections, Board, Static Images, History State & Hero Carousel
