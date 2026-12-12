@@ -1688,8 +1688,8 @@
     const STORAGE_KEY_ADMIN_PIN = 'logiwave_admin_pin_6_v1';
     const STORAGE_KEY_RECIPIENTS = 'logiwave_admin_recipients_v1';
     const STORAGE_KEY_INQUIRIES = 'logiwave_inquiry_records_v1';
-    // Public cross-device KV storage bucket for PC <-> Mobile real-time inquiry sync
-    const CLOUD_INQUIRY_SYNC_URL = 'https://kvdb.io/A2x9LpQw7RmN4vK8jT3yZs/logiwave_inquiries_prod_v1';
+    // Public cross-device JSON REST storage for PC <-> Mobile real-time inquiry sync
+    const CLOUD_INQUIRY_SYNC_URL = 'https://json.extendsclass.com/bin/2b67c5e9b71c';
     const INQUIRIES_PER_PAGE = 5;
 
     let isAdminMode = false;
@@ -1857,7 +1857,7 @@
         }));
 
         await fetch(CLOUD_INQUIRY_SYNC_URL, {
-          method: 'POST',
+          method: 'PUT',
           keepalive: true,
           headers: {
             'Content-Type': 'application/json'
@@ -1905,6 +1905,65 @@
       } finally {
         isSyncingCloud = false;
       }
+    }
+
+    function encodeInquiryForUrl(payload) {
+      try {
+        const minimal = {
+          id: payload.id,
+          company: payload.company,
+          manager: payload.manager,
+          phone: payload.phone || '',
+          email: payload.email,
+          service: payload.service,
+          content: payload.content,
+          secret: Boolean(payload.secret),
+          password: payload.password || '',
+          date: payload.date,
+          updatedAt: payload.updatedAt || Date.now()
+        };
+        const jsonStr = JSON.stringify(minimal);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return encodeURIComponent(btoa(bin));
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function importInquiryFromUrlParam() {
+      try {
+        const hash = window.location.hash || '';
+        const queryPart = hash.includes('?') ? hash.split('?')[1] : window.location.search.replace(/^\?/, '');
+        if (!queryPart) return false;
+        const params = new URLSearchParams(queryPart);
+        const syncToken = params.get('sync');
+        if (!syncToken) return false;
+
+        const bin = atob(decodeURIComponent(syncToken));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const jsonStr = new TextDecoder().decode(bytes);
+        const imported = JSON.parse(jsonStr);
+
+        if (imported && imported.id && imported.company) {
+          inquiryRecords = mergeInquiryLists(inquiryRecords, [{
+            ...imported,
+            attachments: [],
+            reply: imported.reply || '',
+            emailSent: Boolean(imported.emailSent),
+            emailSentAt: imported.emailSentAt || ''
+          }]);
+          saveInquiries(inquiryRecords);
+          syncInquiriesToCloud();
+          try {
+            history.replaceState({ page: 'inquiry' }, '', '#inquiry');
+          } catch (e) {}
+          return true;
+        }
+      } catch (e) {}
+      return false;
     }
 
     let inquiryRecords = loadInquiries();
@@ -2169,6 +2228,10 @@
     function dispatchInquiryToAdminEmails(payload, rawFiles = []) {
       const activeList = adminRecipients.filter(r => r.active && r.email);
       const targets = activeList.length > 0 ? activeList : [{ email: 'lw0730@logiwave.co.kr', name: '대표 수신함' }];
+      const syncToken = encodeInquiryForUrl(payload);
+      const directMobileUrl = syncToken
+        ? `https://www.logiwave.co.kr/#inquiry?sync=${syncToken}`
+        : 'https://www.logiwave.co.kr/#inquiry';
 
       targets.forEach((recipient) => {
         const formData = new FormData();
@@ -2184,7 +2247,7 @@
         formData.append('서비스구분', payload.service);
         formData.append('문의내용', payload.content);
         formData.append('접수일자', payload.date);
-        formData.append('PC·모바일_답변바로가기', 'https://www.logiwave.co.kr/#inquiry');
+        formData.append('PC·모바일_즉시열람·답변링크', directMobileUrl);
 
         (rawFiles || []).slice(0, 3).forEach((file, idx) => {
           formData.append(`attachment_${idx + 1}`, file, file.name);
@@ -2786,15 +2849,19 @@
       renderZigzagSections('transport-cards-container', transportSections);
       renderZigzagSections('storage-cards-container', warehouseSections);
       renderZigzagSections('global-cards-container', globalSections);
+      const importedFromLink = importInquiryFromUrlParam();
       renderInquiryBoard();
       fetchInquiriesFromCloud(true);
       selectHeroSlide(0, true);
       startHeroAutoSlide();
 
       // Resolve initial SPA page from URL hash & establish initial history state
-      const initialHash = (window.location.hash || '').replace(/^#/, '');
-      const initialPage = VALID_PAGES.includes(initialHash) ? initialHash : 'main';
+      const rawHash = (window.location.hash || '').replace(/^#/, '').split('?')[0];
+      const initialPage = importedFromLink ? 'inquiry' : (VALID_PAGES.includes(rawHash) ? rawHash : 'main');
       renderActivePage(initialPage, false);
+      if (importedFromLink) {
+        showInquiryToast('이메일에서 전달된 최신 고객 문의 내역이 모바일 게시판에 동기화되었습니다.');
+      }
       try {
         history.replaceState({ page: initialPage }, '', `#${initialPage}`);
       } catch (e) {}
